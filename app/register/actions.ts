@@ -2,9 +2,9 @@
 
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { BD_PHONE, EMAIL, MIN_PASSWORD, normalizePhone } from "@/lib/validation";
+import { BD_PHONE, EMAIL, normalizePhone, passwordError } from "@/lib/validation";
 
-type Field = "name" | "phone" | "email" | "password";
+type Field = "name" | "phone" | "email" | "password" | "confirmPassword";
 
 export type RegisterState =
   | { ok?: false; errors?: Partial<Record<Field, string>>; message?: string; values?: Record<string, string> }
@@ -15,22 +15,24 @@ export type RegisterState =
 export async function register(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
   const name = String(formData.get("name") ?? "").trim();
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  const emailRaw = String(formData.get("email") ?? "").trim().toLowerCase();
-  const email = emailRaw || null;
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
-  // Echo typed values (not the password): React 19 resets the form after each action.
-  const values = { name, phone: String(formData.get("phone") ?? ""), email: emailRaw };
+  // Echo typed values (not the passwords): React 19 resets the form after each action.
+  const values = { name, phone: String(formData.get("phone") ?? ""), email };
 
   const errors: Partial<Record<Field, string>> = {};
   if (name.length < 2) errors.name = "Enter your name.";
   if (!BD_PHONE.test(phone)) errors.phone = "Enter an 11-digit mobile number, e.g. 01712345678.";
-  if (email && !EMAIL.test(email)) errors.email = "Enter a valid email or leave it empty.";
-  if (password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`;
+  if (!email || !EMAIL.test(email)) errors.email = "Enter a valid email address.";
+  const pwErr = passwordError(password);
+  if (pwErr) errors.password = pwErr;
+  if (confirmPassword !== password) errors.confirmPassword = "Passwords do not match.";
   if (Object.keys(errors).length) return { errors, values };
 
   const existing = await prisma.user.findFirst({
-    where: { OR: [{ phone }, ...(email ? [{ email }] : [])] },
+    where: { OR: [{ phone }, { email }] },
     select: { phone: true },
   });
   if (existing) {

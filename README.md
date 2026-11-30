@@ -31,7 +31,7 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 
 ### Admin
 - Add sellers, change user roles and create password-reset links.
-- Oversee orchard quality. An orchard is flagged after 3 problem reports in 30 days (whatever the seller decided) or if its rating falls below 3. Pause or resume orchards.
+- Oversee orchard quality. An orchard is flagged after 10 problem reports in 30 days (whatever the seller decided) or if its rating falls below 3. Pause or resume orchards.
 - See every problem report: its photos, the seller's decision and how long the seller took. Admins see only the customer's first name and never handle orders.
 - Rename or merge mango varieties that sellers add, and manage delivery areas and charges.
 
