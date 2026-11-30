@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import { ui } from "@/lib/ui";
+import { MIN_PASSWORD } from "@/lib/validation";
 import { register, type RegisterState } from "./actions";
 
 export function RegisterForm() {
@@ -60,9 +61,17 @@ export function RegisterForm() {
       </div>
       <div>
         <label htmlFor="email" className={ui.label}>
-          Email <span className="font-normal text-stone-500">(optional)</span>
+          Email
         </label>
-        <input id="email" name="email" type="email" autoComplete="email" defaultValue={v?.email} className={ui.input} />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          defaultValue={v?.email}
+          className={ui.input}
+        />
         {errors?.email && <p className={ui.fieldError}>{errors.email}</p>}
       </div>
       <div>
@@ -74,10 +83,29 @@ export function RegisterForm() {
           name="password"
           type="password"
           required
+          minLength={MIN_PASSWORD}
           autoComplete="new-password"
           className={ui.input}
         />
+        <p className="mt-1 text-xs text-stone-500">
+          At least {MIN_PASSWORD} characters, with 1 capital letter, 1 small letter, and 1 number.
+        </p>
         {errors?.password && <p className={ui.fieldError}>{errors.password}</p>}
+      </div>
+      <div>
+        <label htmlFor="confirmPassword" className={ui.label}>
+          Confirm password
+        </label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          required
+          minLength={MIN_PASSWORD}
+          autoComplete="new-password"
+          className={ui.input}
+        />
+        {errors?.confirmPassword && <p className={ui.fieldError}>{errors.confirmPassword}</p>}
       </div>
       {message && (
         <p role="alert" className="text-sm text-stone-700">
