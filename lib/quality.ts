@@ -4,7 +4,7 @@ import { DAY_MS } from "@/lib/shop";
 // An orchard "needs attention" when either rule below is met. Change the numbers here.
 // Sellers decide on reports about their own orders, so every report counts here, whatever
 // the seller decided: rejecting reports can't hide an orchard's problems.
-export const FLAG_REPORTS = 3; // problem reports…
+export const FLAG_REPORTS = 10; // problem reports…
 export const FLAG_WINDOW_DAYS = 30; // …made within this many days
 export const FLAG_RATING_BELOW = 3; // or an average rating below this many stars
 
