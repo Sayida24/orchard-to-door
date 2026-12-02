@@ -86,6 +86,11 @@ async function UserMenu() {
           </Link>
         </>
       )}
+      {(user.role === "SELLER" || user.role === "CUSTOMER") && (
+        <Link href="/account" className={pill}>
+          My account
+        </Link>
+      )}
       <NotificationBell userId={user.id} />
       <span className="hidden text-sm text-muted md:inline">Hi, {user.name.split(" ")[0]}</span>
       <SignOutButton />
