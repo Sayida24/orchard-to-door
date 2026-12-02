@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 // Seller dashboard navigation tabs.
 const links = [
   { href: "/seller", label: "Overview" },
+  { href: "/seller/sales", label: "Sales" },
   { href: "/seller/orchards", label: "My orchards" },
   { href: "/seller/batches", label: "Harvest batches" },
   { href: "/seller/orders", label: "Orders & packing" },
