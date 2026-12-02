@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { bnDigits, type Locale } from "@/lib/i18n";
 
 // Shared rules and formatting for the customer shop.
 
@@ -22,16 +23,28 @@ export function dhakaDayStart(d: Date) {
 }
 
 /** "today", "yesterday", "3 days ago" — counted in Dhaka days. */
-export function dayLabel(date: Date, now: Date) {
+export function dayLabel(date: Date, now: Date, locale: Locale = "en") {
   const days = Math.round((dhakaDayStart(now).getTime() - dhakaDayStart(date).getTime()) / DAY_MS);
+  if (locale === "bn") {
+    return days <= 0 ? "আজ" : days === 1 ? "গতকাল" : `${bnDigits(days)} দিন আগে`;
+  }
   return days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
 }
 
-export const timeLabel = (d: Date) =>
-  d.toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit" });
+export const timeLabel = (d: Date, locale: Locale = "en") =>
+  d.toLocaleTimeString(locale === "bn" ? "bn-BD" : "en-US", {
+    timeZone: "Asia/Dhaka",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
-export const dateLabel = (d: Date) =>
-  d.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short" });
+export const dateLabel = (d: Date, locale: Locale = "en") =>
+  d.toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", {
+    timeZone: "Asia/Dhaka",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 
 /** Delivery is 2 or 3 days after the order: the seller first has up to 24 hours to approve. */
 export const DELIVERY_AFTER_DAYS = [2, 3];
@@ -42,7 +55,10 @@ export function deliveryDays(now: Date) {
   return DELIVERY_AFTER_DAYS.map((n) => dateLabel(new Date(today + n * DAY_MS)));
 }
 
-export const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-IN")}`;
+export const taka = (n: number, locale: Locale = "en") => {
+  const formatted = Math.round(n).toLocaleString("en-IN");
+  return `৳${locale === "bn" ? bnDigits(formatted) : formatted}`;
+};
 
 /** Rough count shown to customers: about 2–2.4 mangoes per kg. */
 export const mangoEstimate = (kg: number) => `${kg * 2}–${Math.round(kg * 2.4)}`;

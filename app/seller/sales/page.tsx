@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Stars } from "@/components/stars";
 import { requireUser } from "@/lib/auth";
 import { expireUnapprovedOrders } from "@/lib/orders";
+import { dict, fmtNum } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { prisma } from "@/lib/prisma";
 import { buildWeeklyBuckets } from "@/lib/seller-sales";
 import { DAY_MS, taka } from "@/lib/shop";
@@ -18,12 +20,6 @@ const WEEK_OPTIONS = [4, 8, 12] as const;
 export default function SellerSalesPage({ searchParams }: PageProps<"/seller/sales">) {
   return (
     <main>
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-ink">Sales &amp; weekly insights</h1>
-        <p className="text-sm text-muted">
-          Weekly kg sold, earnings, customer ratings, and complaints from your stored orders and feedback.
-        </p>
-      </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line" aria-label="Loading sales dashboard" />}>
         <SalesDashboard searchParams={searchParams} />
       </Suspense>
@@ -44,11 +40,11 @@ async function SalesDashboard({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await requireUser(["SELLER"]);
+  const [user, locale, sp] = await Promise.all([requireUser(["SELLER"]), getLocale(), searchParams]);
+  const t = dict(locale).sales;
   await connection();
   await expireUnapprovedOrders();
 
-  const sp = await searchParams;
   const rawWeeks = Number(sp.weeks);
   const weeks = WEEK_OPTIONS.includes(rawWeeks as 4 | 8 | 12) ? rawWeeks : 8;
 
@@ -107,10 +103,19 @@ async function SalesDashboard({
     orders,
     reviews,
     complaints,
+    locale,
   });
+
+  const weeksSuffix = locale === "bn" ? `${fmtNum(weeks, locale)} সপ্তাহ` : `${weeks}w`;
+  const kgUnit = locale === "bn" ? "কেজি" : "kg";
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-ink">{t.title}</h1>
+        <p className="text-sm text-muted">{t.sub}</p>
+      </div>
+
       {/* Period and orchard filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Time window">
@@ -127,7 +132,7 @@ async function SalesDashboard({
                     : "border border-line bg-white text-muted hover:text-ink"
                 }`}
               >
-                Last {w} weeks
+                {t.lastWeeks(w)}
               </Link>
             );
           })}
@@ -144,7 +149,7 @@ async function SalesDashboard({
                   : "border border-line bg-white text-muted hover:text-ink"
               }`}
             >
-              All orchards
+              {t.allOrchards}
             </Link>
             {orchards.map((o) => {
               const active = selectedOrchard === o.id;
@@ -170,47 +175,53 @@ async function SalesDashboard({
       {/* Summary metrics */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className={ui.card}>
-          <p className="text-xs font-medium text-muted">Kg sold ({weeks}w)</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{totals.totalKgSold} kg</p>
+          <p className="text-xs font-medium text-muted">
+            {t.kgSoldTitle} ({weeksSuffix})
+          </p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">
+            {fmtNum(totals.totalKgSold, locale)} {kgUnit}
+          </p>
           <p className="mt-0.5 text-xs tabular-nums text-muted">
             {totals.inProgressKg > 0
-              ? `+ ${totals.inProgressKg} kg in ${totals.inProgressOrders} active order${totals.inProgressOrders === 1 ? "" : "s"}`
-              : `${totals.totalDeliveredOrders} delivered order${totals.totalDeliveredOrders === 1 ? "" : "s"}`}
+              ? t.activeOrdersNote(totals.inProgressKg, totals.inProgressOrders)
+              : t.deliveredOrders(totals.totalDeliveredOrders)}
           </p>
         </div>
 
         <div className={ui.card}>
-          <p className="text-xs font-medium text-muted">Earnings ({weeks}w)</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{taka(totals.totalEarnings)}</p>
-          <p className="mt-0.5 text-xs tabular-nums text-muted">
-            from {totals.totalDeliveredOrders} delivered order{totals.totalDeliveredOrders === 1 ? "" : "s"}
+          <p className="text-xs font-medium text-muted">
+            {t.earningsTitle} ({weeksSuffix})
           </p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{taka(totals.totalEarnings, locale)}</p>
+          <p className="mt-0.5 text-xs tabular-nums text-muted">{t.fromDelivered(totals.totalDeliveredOrders)}</p>
         </div>
 
         <div className={ui.card}>
-          <p className="text-xs font-medium text-muted">Customer rating ({weeks}w)</p>
+          <p className="text-xs font-medium text-muted">
+            {t.ratingTitle} ({weeksSuffix})
+          </p>
           {totals.overallRating !== null ? (
             <>
               <p className="mt-1 flex items-center gap-2 text-2xl font-bold tabular-nums text-ink">
-                {totals.overallRating.toFixed(1)} <Stars rating={totals.overallRating} />
+                {fmtNum(totals.overallRating.toFixed(1), locale)} <Stars rating={totals.overallRating} />
               </p>
-              <p className="mt-0.5 text-xs tabular-nums text-muted">
-                {totals.totalReviews} review{totals.totalReviews === 1 ? "" : "s"}
-              </p>
+              <p className="mt-0.5 text-xs tabular-nums text-muted">{t.reviewsCount(totals.totalReviews)}</p>
             </>
           ) : (
             <>
               <p className="mt-1 text-2xl font-bold text-ink">—</p>
-              <p className="mt-0.5 text-xs text-muted">No reviews yet</p>
+              <p className="mt-0.5 text-xs text-muted">{t.noReviewsYet}</p>
             </>
           )}
         </div>
 
         <div className={ui.card}>
-          <p className="text-xs font-medium text-muted">Complaints ({weeks}w)</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{totals.totalComplaints}</p>
+          <p className="text-xs font-medium text-muted">
+            {t.complaintsTitle} ({weeksSuffix})
+          </p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{fmtNum(totals.totalComplaints, locale)}</p>
           <p className="mt-0.5 text-xs tabular-nums text-muted">
-            {totals.openComplaints > 0 ? `${totals.openComplaints} still open` : "None open"}
+            {totals.openComplaints > 0 ? t.stillOpen(totals.openComplaints) : t.noneOpen}
           </p>
         </div>
       </div>
@@ -221,18 +232,18 @@ async function SalesDashboard({
       {/* Weekly Breakdown Table */}
       <section className={`${ui.card} overflow-hidden p-0`}>
         <div className="border-b border-line px-5 py-3.5">
-          <h2 className="text-base font-bold text-ink">Weekly breakdown</h2>
+          <h2 className="text-base font-bold text-ink">{t.weeklyBreakdown}</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line bg-cream/70 text-xs text-muted">
               <tr>
-                <th className="px-5 py-2.5 font-semibold">Week</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Orders</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Kg sold</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Earnings</th>
-                <th className="px-4 py-2.5 text-right font-semibold">Avg rating</th>
-                <th className="px-5 py-2.5 text-right font-semibold">Complaints</th>
+                <th className="px-5 py-2.5 font-semibold">{t.colWeek}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{t.colOrders}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{t.colKg}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{t.colEarnings}</th>
+                <th className="px-4 py-2.5 text-right font-semibold">{t.colRating}</th>
+                <th className="px-5 py-2.5 text-right font-semibold">{t.colComplaints}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/70 tabular-nums">
@@ -240,15 +251,19 @@ async function SalesDashboard({
                 <tr key={b.weekStartMs} className="hover:bg-cream/50">
                   <td className="whitespace-nowrap px-5 py-2.5 font-medium text-ink">
                     {b.rangeLabel}
-                    {b.isCurrentWeek ? " (Current)" : ""}
+                    {b.isCurrentWeek ? ` ${t.current}` : ""}
                   </td>
-                  <td className="px-4 py-2.5 text-right text-ink">{b.ordersDelivered}</td>
-                  <td className="px-4 py-2.5 text-right text-ink">{b.kgSold} kg</td>
-                  <td className="px-4 py-2.5 text-right font-semibold text-ink">{taka(b.earnings)}</td>
+                  <td className="px-4 py-2.5 text-right text-ink">{fmtNum(b.ordersDelivered, locale)}</td>
                   <td className="px-4 py-2.5 text-right text-ink">
-                    {b.ratingAvg !== null ? `${b.ratingAvg.toFixed(1)} ★ (${b.ratingCount})` : "—"}
+                    {fmtNum(b.kgSold, locale)} {kgUnit}
                   </td>
-                  <td className="px-5 py-2.5 text-right text-ink">{b.complaintsTotal}</td>
+                  <td className="px-4 py-2.5 text-right font-semibold text-ink">{taka(b.earnings, locale)}</td>
+                  <td className="px-4 py-2.5 text-right text-ink">
+                    {b.ratingAvg !== null
+                      ? `${fmtNum(b.ratingAvg.toFixed(1), locale)} ★ (${fmtNum(b.ratingCount, locale)})`
+                      : "—"}
+                  </td>
+                  <td className="px-5 py-2.5 text-right text-ink">{fmtNum(b.complaintsTotal, locale)}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/components/language-provider";
+import { dict, fmtNum } from "@/lib/i18n";
 import type { WeeklyBucket } from "@/lib/seller-sales";
 import { taka } from "@/lib/shop";
 
@@ -23,6 +25,7 @@ type BarChartProps = {
   hoverColor: string;
   minCeiling: number;
   emptyText: string;
+  hoverPrompt: string;
 };
 
 function WeeklyBarChart({
@@ -36,6 +39,7 @@ function WeeklyBarChart({
   hoverColor,
   minCeiling,
   emptyText,
+  hoverPrompt,
 }: BarChartProps) {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const values = buckets.map(getValue);
@@ -69,7 +73,7 @@ function WeeklyBarChart({
             <p className="text-muted">{getDetail(activeBucket)}</p>
           </div>
         ) : (
-          <p className="text-xs text-muted">Hover or tap a bar</p>
+          <p className="text-xs text-muted">{hoverPrompt}</p>
         )}
       </div>
 
@@ -171,6 +175,8 @@ function WeeklyBarChart({
 }
 
 function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
+  const { locale } = useLanguage();
+  const t = dict(locale).sales;
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const ratedBuckets = buckets
     .map((b, i) => ({ b, i }))
@@ -200,20 +206,20 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
     <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-ink">Ratings per week</h2>
-          <p className="text-xs text-muted">Average customer stars (1–5) by review date</p>
+          <h2 className="text-base font-bold text-ink">{t.rateChartTitle}</h2>
+          <p className="text-xs text-muted">{t.rateChartSub}</p>
         </div>
         {activeBucket ? (
           <div className="text-right text-xs tabular-nums">
             <p className="font-semibold text-ink">{activeBucket.rangeLabel}</p>
             <p className="text-muted">
               {activeBucket.ratingAvg !== null
-                ? `${activeBucket.ratingAvg.toFixed(1)} ★ (${activeBucket.ratingCount} review${activeBucket.ratingCount === 1 ? "" : "s"})`
-                : "No reviews this week"}
+                ? `${fmtNum(activeBucket.ratingAvg.toFixed(1), locale)} ★ (${t.reviewsCount(activeBucket.ratingCount)})`
+                : t.noReviewsWeek}
             </p>
           </div>
         ) : (
-          <p className="text-xs text-muted">Hover or tap a week</p>
+          <p className="text-xs text-muted">{t.hoverWeek}</p>
         )}
       </div>
 
@@ -222,7 +228,7 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
           viewBox={`0 0 ${w} ${h}`}
           className="h-52 w-full overflow-visible"
           role="img"
-          aria-label="Average ratings per week"
+          aria-label={t.rateChartTitle}
           onMouseLeave={() => setActiveIdx(null)}
         >
           {[0, ...yTicks].map((v) => {
@@ -236,7 +242,7 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
                   textAnchor="end"
                   className="fill-[#5B675D] text-[10px] tabular-nums"
                 >
-                  {v}★
+                  {fmtNum(v, locale)}★
                 </text>
               </g>
             );
@@ -286,7 +292,7 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
                         textAnchor="middle"
                         className="fill-[#1B2A1F] text-[10px] font-semibold tabular-nums"
                       >
-                        {b.ratingAvg.toFixed(1)}
+                        {fmtNum(b.ratingAvg.toFixed(1), locale)}
                       </text>
                     )}
                   </>
@@ -307,7 +313,7 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
         </svg>
 
         {ratedBuckets.length === 0 && (
-          <p className="mt-1 text-center text-xs text-muted">No customer reviews recorded in this period yet.</p>
+          <p className="mt-1 text-center text-xs text-muted">{t.rateChartEmpty}</p>
         )}
       </div>
     </section>
@@ -315,51 +321,67 @@ function WeeklyRatingsChart({ buckets }: { buckets: WeeklyBucket[] }) {
 }
 
 export function SalesCharts({ buckets }: { buckets: WeeklyBucket[] }) {
+  const { locale } = useLanguage();
+  const t = dict(locale).sales;
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <WeeklyBarChart
-        title="Kg sold per week"
-        subtitle="Delivered mango weight (kg)"
+        title={t.kgChartTitle}
+        subtitle={t.kgChartSub}
         buckets={buckets}
         getValue={(b) => b.kgSold}
-        formatValue={(v) => `${Math.round(v)}`}
-        getDetail={(b) => `${b.kgSold} kg across ${b.ordersDelivered} delivered order${b.ordersDelivered === 1 ? "" : "s"}`}
+        formatValue={(v) => fmtNum(Math.round(v), locale)}
+        getDetail={(b) =>
+          locale === "bn"
+            ? `${fmtNum(b.kgSold, locale)} কেজি · ${t.deliveredOrders(b.ordersDelivered)}`
+            : `${b.kgSold} kg across ${b.ordersDelivered} delivered order${b.ordersDelivered === 1 ? "" : "s"}`
+        }
         barColor="#1F4D2B"
         hoverColor="#163A20"
         minCeiling={20}
-        emptyText="No delivered orders in this period yet."
+        emptyText={t.kgChartEmpty}
+        hoverPrompt={t.hoverBar}
       />
 
       <WeeklyBarChart
-        title="Earnings per week"
-        subtitle="Delivered order totals (৳)"
+        title={t.earnChartTitle}
+        subtitle={t.earnChartSub}
         buckets={buckets}
         getValue={(b) => b.earnings}
-        formatValue={(v) => (v >= 1000 ? `৳${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `৳${Math.round(v)}`)}
-        getDetail={(b) => `${taka(b.earnings)} from ${b.ordersDelivered} delivered order${b.ordersDelivered === 1 ? "" : "s"}`}
+        formatValue={(v) =>
+          v >= 1000
+            ? `৳${fmtNum((v / 1000).toFixed(v % 1000 === 0 ? 0 : 1), locale)}k`
+            : `৳${fmtNum(Math.round(v), locale)}`
+        }
+        getDetail={(b) => `${taka(b.earnings, locale)} · ${t.deliveredOrders(b.ordersDelivered)}`}
         barColor="#F4A71D"
         hoverColor="#E0960F"
         minCeiling={2000}
-        emptyText="Delivered earnings will chart here once orders are completed."
+        emptyText={t.earnChartEmpty}
+        hoverPrompt={t.hoverBar}
       />
 
       <WeeklyRatingsChart buckets={buckets} />
 
       <WeeklyBarChart
-        title="Complaints per week"
-        subtitle="Customer problem reports submitted"
+        title={t.compChartTitle}
+        subtitle={t.compChartSub}
         buckets={buckets}
         getValue={(b) => b.complaintsTotal}
-        formatValue={(v) => `${Math.round(v)}`}
+        formatValue={(v) => fmtNum(Math.round(v), locale)}
         getDetail={(b) =>
           b.complaintsTotal === 0
-            ? "0 complaints"
-            : `${b.complaintsTotal} total (${b.complaintsOpen} open · ${b.complaintsApproved} approved · ${b.complaintsRejected} rejected)`
+            ? locale === "bn" ? "০টি অভিযোগ" : "0 complaints"
+            : locale === "bn"
+              ? `মোট ${fmtNum(b.complaintsTotal, locale)}টি (${fmtNum(b.complaintsOpen, locale)}টি খোলা · ${fmtNum(b.complaintsApproved, locale)}টি অনুমোদিত · ${fmtNum(b.complaintsRejected, locale)}টি বাতিল)`
+              : `${b.complaintsTotal} total (${b.complaintsOpen} open · ${b.complaintsApproved} approved · ${b.complaintsRejected} rejected)`
         }
         barColor="#B42318"
         hoverColor="#8E1B12"
         minCeiling={4}
-        emptyText="Zero complaints reported in this period."
+        emptyText={t.compChartEmpty}
+        hoverPrompt={t.hoverBar}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+import { dict, type Locale } from "@/lib/i18n";
 import { DAY_MS, dhakaDayStart } from "@/lib/shop";
 
 export type WeeklyBucket = {
@@ -18,8 +19,8 @@ export type WeeklyBucket = {
 
 const WEEK_MS = 7 * DAY_MS;
 
-function shortDhakaDate(d: Date) {
-  return d.toLocaleDateString("en-GB", {
+function shortDhakaDate(d: Date, locale: Locale = "en") {
+  return d.toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", {
     timeZone: "Asia/Dhaka",
     day: "numeric",
     month: "short",
@@ -41,15 +42,18 @@ export function buildWeeklyBuckets({
   orders,
   reviews,
   complaints,
+  locale = "en",
 }: {
   now: Date;
   weeks: number;
   orders: { quantityKg: number; totalPrice: number; status: string; createdAt: Date; deliveredAt: Date | null }[];
   reviews: { rating: number; createdAt: Date }[];
   complaints: { status: string; createdAt: Date }[];
+  locale?: Locale;
 }) {
   const currentWeekStart = dhakaWeekStart(now).getTime();
   const firstWeekStart = currentWeekStart - (weeks - 1) * WEEK_MS;
+  const thisWeekText = dict(locale).sales.thisWeek;
 
   const buckets: WeeklyBucket[] = [];
   const byStart = new Map<number, WeeklyBucket>();
@@ -61,8 +65,8 @@ export function buildWeeklyBuckets({
     const isCurrentWeek = i === weeks - 1;
     const bucket: WeeklyBucket = {
       weekStartMs: startMs,
-      label: isCurrentWeek ? "This wk" : shortDhakaDate(startDate),
-      rangeLabel: `${shortDhakaDate(startDate)} – ${shortDhakaDate(endDate)}`,
+      label: isCurrentWeek ? thisWeekText : shortDhakaDate(startDate, locale),
+      rangeLabel: `${shortDhakaDate(startDate, locale)} – ${shortDhakaDate(endDate, locale)}`,
       isCurrentWeek,
       ordersDelivered: 0,
       kgSold: 0,

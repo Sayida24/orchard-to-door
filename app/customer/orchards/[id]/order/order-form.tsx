@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
+import { fmtNum } from "@/lib/i18n";
 import { DELIVERY_AFTER_DAYS, mangoEstimate, taka, varietyColor } from "@/lib/shop";
 import { placeOrder, type PlaceOrderState } from "./actions";
 
@@ -24,6 +26,7 @@ export function OrderForm({
   batches,
   areas,
   days,
+  dayLabels,
   contact,
   giftFee,
   approvalHours,
@@ -33,10 +36,12 @@ export function OrderForm({
   batches: Batch[];
   areas: Area[];
   days: string[];
+  dayLabels?: string[];
   contact: { name: string; phone: string };
   giftFee: number;
   approvalHours: number;
 }) {
+  const { locale } = useLanguage();
   const [state, action, pending] = useActionState<PlaceOrderState, FormData>(placeOrder, undefined);
   const [batchId, setBatchId] = useState(batches[0].id);
   const [kgInput, setKgInput] = useState("5");
@@ -56,6 +61,8 @@ export function OrderForm({
   const area = areas.find((a) => a.id === areaId);
   const fruit = kg * batch.pricePerKg;
   const total = fruit + (gift ? giftFee : 0) + (area?.fee ?? 0);
+  const selectedDayIdx = Math.max(0, days.indexOf(day));
+  const selectedDayLabel = dayLabels?.[selectedDayIdx] ?? day;
 
   return (
     <form action={action} className="space-y-7">
@@ -66,7 +73,7 @@ export function OrderForm({
       <input type="hidden" name="day" value={day} />
 
       <fieldset className="space-y-2.5">
-        <legend className={legend}>Choose your mangoes</legend>
+        <legend className={legend}>{locale === "bn" ? "আপনার আম পছন্দ করুন" : "Choose your mangoes"}</legend>
         {batches.map((b) => {
           const on = b.id === batch.id;
           return (
@@ -89,12 +96,12 @@ export function OrderForm({
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">{b.variety}</span>
                 <span className="block text-[13px] text-muted">
-                  {b.picked} · {b.availableKg} kg left
+                  {b.picked} · {fmtNum(b.availableKg, locale)} {locale === "bn" ? "কেজি বাকি" : "kg left"}
                 </span>
               </span>
               <span className="font-display text-[19px] font-bold text-ink">
-                {taka(b.pricePerKg)}
-                <span className="font-sans text-xs font-medium text-muted">/kg</span>
+                {taka(b.pricePerKg, locale)}
+                <span className="font-sans text-xs font-medium text-muted">{locale === "bn" ? "/কেজি" : "/kg"}</span>
               </span>
               <span
                 aria-hidden="true"
@@ -112,7 +119,7 @@ export function OrderForm({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className={legend}>How many kg?</legend>
+        <legend className={legend}>{locale === "bn" ? "কত কেজি নেবেন?" : "How many kg?"}</legend>
         <div className="flex flex-col items-center gap-3.5 rounded-3xl border border-line bg-white p-5">
           <div className="flex w-full items-center justify-between gap-3">
             <button
@@ -143,7 +150,7 @@ export function OrderForm({
                 style={{ width: `${Math.max(kgInput.length, 1) + 1}ch` }} // as wide as the number, so "kg" sits next to it
                 className="rounded-lg bg-transparent text-center font-display text-4xl font-bold leading-none text-ink [appearance:textfield] focus:outline-none focus:ring-2 focus:ring-leaf/20 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              <span className="text-base font-semibold text-muted">kg</span>
+              <span className="text-base font-semibold text-muted">{locale === "bn" ? "কেজি" : "kg"}</span>
             </div>
             <button
               type="button"
@@ -156,9 +163,20 @@ export function OrderForm({
             </button>
           </div>
           <p className="text-sm text-muted">
-            {kg > 0 ? `About ${mangoEstimate(kg)} mangoes · ` : ""}up to {max} kg available
+            {kg > 0
+              ? locale === "bn"
+                ? `প্রায় ${fmtNum(mangoEstimate(kg), locale)}টি আম · `
+                : `About ${mangoEstimate(kg)} mangoes · `
+              : ""}
+            {locale === "bn" ? `সর্বোচ্চ ${fmtNum(max, locale)} কেজি আছে` : `up to ${max} kg available`}
           </p>
-          {kg === max && <p className="text-sm font-semibold text-mango-ink">That&apos;s all the {batch.variety} left in this batch.</p>}
+          {kg === max && (
+            <p className="text-sm font-semibold text-mango-ink">
+              {locale === "bn"
+                ? `এই ব্যাচের সব ${batch.variety} শেষ।`
+                : `That's all the ${batch.variety} left in this batch.`}
+            </p>
+          )}
           <div className="grid w-full grid-cols-4 gap-2">
             {PRESETS.filter((p) => p <= max).map((p) => (
               <button
@@ -170,7 +188,7 @@ export function OrderForm({
                   kg === p ? "bg-leaf text-white" : "border border-line bg-white text-ink hover:border-[#CFC7B5]"
                 }`}
               >
-                {p} kg
+                {fmtNum(p, locale)} {locale === "bn" ? "কেজি" : "kg"}
               </button>
             ))}
           </div>
@@ -186,8 +204,10 @@ export function OrderForm({
             </svg>
           </span>
           <span className="flex-1">
-            <span className="block font-semibold text-ink">Make it a gift box</span>
-            <span className="block text-[13px] text-muted">Wrapped box with a card · +{taka(giftFee)}</span>
+            <span className="block font-semibold text-ink">{locale === "bn" ? "গিফট বক্স হিসেবে নিন" : "Make it a gift box"}</span>
+            <span className="block text-[13px] text-muted">
+              {locale === "bn" ? `কার্ডসহ মোড়ানো বক্স · +${taka(giftFee, locale)}` : `Wrapped box with a card · +${taka(giftFee)}`}
+            </span>
           </span>
           <input type="checkbox" name="gift" value="1" checked={gift} onChange={(e) => setGift(e.target.checked)} className="peer sr-only" />
           <span
@@ -198,11 +218,13 @@ export function OrderForm({
       </fieldset>
 
       <fieldset className="space-y-3.5">
-        <legend className={legend}>Where should we deliver?</legend>
-        <p className="-mt-2 px-1 text-sm text-muted">Anywhere in Dhaka city. The delivery fee depends on your area.</p>
+        <legend className={legend}>{locale === "bn" ? "কোথায় ডেলিভারি দেব?" : "Where should we deliver?"}</legend>
+        <p className="-mt-2 px-1 text-sm text-muted">
+          {locale === "bn" ? "ঢাকা শহরের যেকোনো এলাকায়। এলাকা অনুযায়ী ডেলিভারি চার্জ প্রযোজ্য।" : "Anywhere in Dhaka city. The delivery fee depends on your area."}
+        </p>
         <div className="space-y-1.5">
           <label htmlFor="address" className={label}>
-            House, flat and road
+            {locale === "bn" ? "বাসা, ফ্ল্যাট ও রোড নম্বর" : "House, flat and road"}
           </label>
           <input
             id="address"
@@ -210,7 +232,7 @@ export function OrderForm({
             required
             minLength={5}
             autoComplete="address-line1"
-            placeholder="e.g. House 12, Flat 4B, Road 5"
+            placeholder={locale === "bn" ? "যেমন: বাড়ি ১২, ফ্ল্যাট ৪বি, রোড ৫" : "e.g. House 12, Flat 4B, Road 5"}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             className={field}
@@ -218,43 +240,47 @@ export function OrderForm({
         </div>
         <div className="space-y-1.5">
           <label htmlFor="areaId" className={label}>
-            Area in Dhaka
+            {locale === "bn" ? "ঢাকার এলাকা" : "Area in Dhaka"}
           </label>
           <select id="areaId" name="areaId" required value={areaId} onChange={(e) => setAreaId(e.target.value)} className={field}>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.name} · delivery {taka(a.fee)}
+                {a.name} · {locale === "bn" ? "ডেলিভারি" : "delivery"} {taka(a.fee, locale)}
               </option>
             ))}
           </select>
         </div>
         <div className="space-y-1.5">
           <label htmlFor="landmark" className={label}>
-            Nearby landmark <span className="font-normal text-muted">(optional)</span>
+            {locale === "bn" ? "কাছাকাছি পরিচিত স্থান " : "Nearby landmark "}
+            <span className="font-normal text-muted">{locale === "bn" ? "(ঐচ্ছিক)" : "(optional)"}</span>
           </label>
           <input
             id="landmark"
             name="landmark"
-            placeholder="e.g. next to the school gate"
+            placeholder={locale === "bn" ? "যেমন: স্কুল গেটের পাশে" : "e.g. next to the school gate"}
             value={landmark}
             onChange={(e) => setLandmark(e.target.value)}
             className={field}
           />
         </div>
         <p className="flex h-11 items-center justify-between rounded-[14px] bg-white/70 px-4 text-sm">
-          <span className="text-muted">City</span>
-          <strong className="text-ink">Dhaka</strong>
+          <span className="text-muted">{locale === "bn" ? "শহর" : "City"}</span>
+          <strong className="text-ink">{locale === "bn" ? "ঢাকা" : "Dhaka"}</strong>
         </p>
       </fieldset>
 
       <fieldset className="space-y-2.5">
-        <legend className={legend}>When can you receive it?</legend>
+        <legend className={legend}>{locale === "bn" ? "কবে নিতে পারবেন?" : "When can you receive it?"}</legend>
         <p className="-mt-2 px-1 text-sm text-muted">
-          Delivery takes 2–3 days: the seller approves your order first, then packs and sends it.
+          {locale === "bn"
+            ? "ডেলিভারিতে ২–৩ দিন সময় লাগে: বিক্রেতা প্রথমে অর্ডার অনুমোদন করবেন, তারপর প্যাক করে পাঠাবেন।"
+            : "Delivery takes 2–3 days: the seller approves your order first, then packs and sends it."}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
           {days.map((d, i) => {
             const on = d === day;
+            const display = dayLabels?.[i] ?? d;
             return (
               <label key={d} className={`${choice(on)} min-h-16 rounded-2xl px-4 py-3`}>
                 <input type="radio" name="dayChoice" value={d} checked={on} onChange={() => setDay(d)} className="sr-only" />
@@ -263,8 +289,10 @@ export function OrderForm({
                   className={`h-5 w-5 shrink-0 rounded-full ${on ? "border-[6px] border-leaf bg-white" : "border-2 border-[#CFC7B5]"}`}
                 />
                 <span className="leading-tight">
-                  <span className="block text-[15px] font-bold text-ink">{d}</span>
-                  <span className="block text-xs text-muted">in {DELIVERY_AFTER_DAYS[i]} days</span>
+                  <span className="block text-[15px] font-bold text-ink">{display}</span>
+                  <span className="block text-xs text-muted">
+                    {locale === "bn" ? `${fmtNum(DELIVERY_AFTER_DAYS[i], locale)} দিন পর` : `in ${DELIVERY_AFTER_DAYS[i]} days`}
+                  </span>
                 </span>
               </label>
             );
@@ -272,21 +300,24 @@ export function OrderForm({
         </div>
         <div className="space-y-1.5">
           <label htmlFor="availability" className={label}>
-            When are you available? <span className="font-normal text-muted">(optional)</span>
+            {locale === "bn" ? "কোন সময়ে বাসায় থাকবেন? " : "When are you available? "}
+            <span className="font-normal text-muted">{locale === "bn" ? "(ঐচ্ছিক)" : "(optional)"}</span>
           </label>
           <input
             id="availability"
             name="availability"
             maxLength={60}
-            placeholder="e.g. after 5 PM, or before 11 AM"
+            placeholder={locale === "bn" ? "যেমন: বিকাল ৫টার পর বা সকাল ১১টার আগে" : "e.g. after 5 PM, or before 11 AM"}
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
             className={field}
           />
-          <p className="px-1 text-xs text-muted">Leave it empty if any time that day works.</p>
+          <p className="px-1 text-xs text-muted">
+            {locale === "bn" ? "সারাদিন যেকোনো সময় হলে খালি রাখুন।" : "Leave it empty if any time that day works."}
+          </p>
         </div>
         <p className="flex items-center justify-between gap-3 rounded-[14px] bg-white/70 px-4 py-3 text-sm">
-          <span className="text-muted">We&apos;ll call</span>
+          <span className="text-muted">{locale === "bn" ? "যোগাযোগ" : "We'll call"}</span>
           <strong className="text-ink">
             {contact.name} · {contact.phone}
           </strong>
@@ -296,34 +327,39 @@ export function OrderForm({
       <section aria-label="Order total" className="space-y-2.5 rounded-3xl border border-line bg-white p-5 text-[15px] text-ink">
         <div className="flex justify-between gap-3">
           <span>
-            {kg} kg {batch.variety} × {taka(batch.pricePerKg)}
+            {fmtNum(kg, locale)} {locale === "bn" ? "কেজি" : "kg"} {batch.variety} × {taka(batch.pricePerKg, locale)}
           </span>
-          <span>{taka(fruit)}</span>
+          <span>{taka(fruit, locale)}</span>
         </div>
         {gift && (
           <div className="flex justify-between">
-            <span>Gift box</span>
-            <span>{taka(giftFee)}</span>
+            <span>{locale === "bn" ? "গিফট বক্স" : "Gift box"}</span>
+            <span>{taka(giftFee, locale)}</span>
           </div>
         )}
         <div className="flex justify-between">
-          <span>Delivery · {area?.name ?? "your area"}</span>
-          <span>{taka(area?.fee ?? 0)}</span>
+          <span>
+            {locale === "bn" ? "ডেলিভারি" : "Delivery"} · {area?.name ?? (locale === "bn" ? "আপনার এলাকা" : "your area")}
+          </span>
+          <span>{taka(area?.fee ?? 0, locale)}</span>
         </div>
         <div className="flex items-baseline justify-between border-t border-[#F1EBDD] pt-3">
-          <span className="font-display text-[21px] font-semibold">Total</span>
-          <span className="font-display text-3xl font-bold">{taka(total)}</span>
+          <span className="font-display text-[21px] font-semibold">{locale === "bn" ? "মোট" : "Total"}</span>
+          <span className="font-display text-3xl font-bold">{taka(total, locale)}</span>
         </div>
         <p className="text-[13px] text-muted">
-          Delivery on {day}
-          {availability.trim() ? `, ${availability.trim()}` : ""}. Pay in cash when the box arrives.
+          {locale === "bn"
+            ? `ডেলিভারি: ${selectedDayLabel}${availability.trim() ? `, ${availability.trim()}` : ""}। বক্স পাওয়ার পর নগদে পরিশোধ করুন।`
+            : `Delivery on ${selectedDayLabel}${availability.trim() ? `, ${availability.trim()}` : ""}. Pay in cash when the box arrives.`}
         </p>
         <p className="flex gap-2.5 rounded-[14px] bg-mango-soft p-3 text-[13px] leading-snug text-[#4A2E00]">
           <svg aria-hidden="true" className="mt-px h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 6v6l4 2" />
           </svg>
-          {sellerFirst} approves your order within {approvalHours} hours. Your {kg || ""} kg are held for you until then.
+          {locale === "bn"
+            ? `${sellerFirst} ${fmtNum(approvalHours, locale)} ঘণ্টার মধ্যে আপনার অর্ডার অনুমোদন করবেন। ততক্ষণ আপনার ${kg ? fmtNum(kg, locale) : ""} কেজি আম সংরক্ষিত থাকবে।`
+            : `${sellerFirst} approves your order within ${approvalHours} hours. Your ${kg || ""} kg are held for you until then.`}
         </p>
       </section>
 
@@ -339,7 +375,11 @@ export function OrderForm({
           disabled={pending || kg < 1}
           className="flex h-14 w-full items-center justify-center rounded-2xl bg-mango text-[17px] font-bold text-ink hover:bg-mango-dark disabled:opacity-60"
         >
-          {pending ? "Placing your order…" : `Place order · ${taka(total)}`}
+          {pending
+            ? locale === "bn" ? "অর্ডার পাঠানো হচ্ছে…" : "Placing your order…"
+            : locale === "bn"
+              ? `অর্ডার নিশ্চিত করুন · ${taka(total, locale)}`
+              : `Place order · ${taka(total)}`}
         </button>
       </div>
     </form>

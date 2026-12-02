@@ -3,6 +3,8 @@
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useActionState, useRef } from "react";
+import { useLanguage } from "@/components/language-provider";
+import { dict } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 import { MIN_PASSWORD } from "@/lib/validation";
 import {
@@ -23,6 +25,8 @@ export function ProfileForm({
   email: string | null;
   roleLabel: string;
 }) {
+  const { locale } = useLanguage();
+  const t = dict(locale).account;
   const router = useRouter();
 
   const [state, formAction, pending] = useActionState<ProfileState, FormData>(
@@ -42,17 +46,16 @@ export function ProfileForm({
     <form action={formAction} className="space-y-4" noValidate>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div>
-          <h2 className="text-lg font-semibold text-ink">Profile details</h2>
+          <h2 className="text-lg font-semibold text-ink">{t.profileDetails}</h2>
           <p className="text-sm text-muted">
-            {roleLabel}
-            {email ? ` · ${email}` : " · No email linked"}
+            {roleLabel} · {email ?? t.noEmail}
           </p>
         </div>
       </div>
 
       <div>
         <label htmlFor="name" className={ui.label}>
-          Full name
+          {t.fullName}
         </label>
         <input
           id="name"
@@ -69,7 +72,7 @@ export function ProfileForm({
 
       <div>
         <label htmlFor="phone" className={ui.label}>
-          Mobile number
+          {t.mobileNumber}
         </label>
         <input
           id="phone"
@@ -97,13 +100,15 @@ export function ProfileForm({
       )}
 
       <button type="submit" disabled={pending} className={ui.button}>
-        {pending ? "Saving…" : "Save changes"}
+        {pending ? t.saving : t.saveChanges}
       </button>
     </form>
   );
 }
 
 export function PasswordForm() {
+  const { locale } = useLanguage();
+  const t = dict(locale).account;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -130,13 +135,13 @@ export function PasswordForm() {
   return (
     <form ref={formRef} action={formAction} className="space-y-4" noValidate>
       <div className="border-b border-line pb-3">
-        <h2 className="text-lg font-semibold text-ink">Change password</h2>
-        <p className="text-sm text-muted">Update your password to keep your account secure.</p>
+        <h2 className="text-lg font-semibold text-ink">{t.changePassword}</h2>
+        <p className="text-sm text-muted">{t.changePasswordSub}</p>
       </div>
 
       <div>
         <label htmlFor="currentPassword" className={ui.label}>
-          Current password
+          {t.currentPassword}
         </label>
         <input
           id="currentPassword"
@@ -151,7 +156,7 @@ export function PasswordForm() {
 
       <div>
         <label htmlFor="newPassword" className={ui.label}>
-          New password
+          {t.newPassword}
         </label>
         <input
           id="newPassword"
@@ -163,14 +168,14 @@ export function PasswordForm() {
           className={ui.input}
         />
         <p className="mt-1 text-xs text-muted">
-          At least {MIN_PASSWORD} characters, with 1 capital letter, 1 small letter, and 1 number.
+          {t.passwordRule}
         </p>
         {errors?.newPassword && <p className={ui.fieldError}>{errors.newPassword}</p>}
       </div>
 
       <div>
         <label htmlFor="confirmPassword" className={ui.label}>
-          Confirm new password
+          {t.confirmNewPassword}
         </label>
         <input
           id="confirmPassword"
@@ -196,7 +201,7 @@ export function PasswordForm() {
       )}
 
       <button type="submit" disabled={pending} className={ui.button}>
-        {pending ? "Updating…" : "Update password"}
+        {pending ? t.updating : t.updatePassword}
       </button>
     </form>
   );
