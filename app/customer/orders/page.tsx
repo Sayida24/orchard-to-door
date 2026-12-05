@@ -3,17 +3,30 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Photo } from "@/components/photo";
 import { requireUser } from "@/lib/auth";
+import { dict, fmtNum } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { expireUnapprovedOrders } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { dateLabel, orderNumber, taka } from "@/lib/shop";
-import { ORDER_STATUS } from "./status";
+import { orderStatusDisplay } from "./status";
 
 export const metadata: Metadata = { title: "My orders · Orchiva" };
+
+async function OrdersHeading() {
+  const locale = await getLocale();
+  return (
+    <h1 className="mb-5 font-display text-[32px] font-semibold tracking-tight text-ink">
+      {dict(locale).orders.title}
+    </h1>
+  );
+}
 
 export default function MyOrdersPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-14 pt-6">
-      <h1 className="mb-5 font-display text-[32px] font-semibold tracking-tight text-ink">My orders</h1>
+      <Suspense fallback={<div className="mb-5 h-10 w-44 animate-pulse rounded-xl bg-line" />}>
+        <OrdersHeading />
+      </Suspense>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-3xl bg-line" aria-label="Loading orders" />}>
         <OrderList />
       </Suspense>
@@ -22,7 +35,9 @@ export default function MyOrdersPage() {
 }
 
 async function OrderList() {
-  const user = await requireUser();
+  const [user, locale] = await Promise.all([requireUser(), getLocale()]);
+  const t = dict(locale).orders;
+  const custT = dict(locale).customer;
   await expireUnapprovedOrders(); // the 24-hour approval rule
   const orders = await prisma.order.findMany({
     where: { customerId: user.id },
@@ -35,10 +50,10 @@ async function OrderList() {
   if (orders.length === 0) {
     return (
       <div className="space-y-4 rounded-3xl border border-dashed border-[#D6CEBC] bg-white/60 p-8 text-center">
-        <p className="font-display text-xl font-semibold text-ink">You haven&apos;t ordered yet.</p>
-        <p className="text-muted">Watch today&apos;s harvest, pick an orchard, and order any amount.</p>
+        <p className="font-display text-xl font-semibold text-ink">{t.emptyTitle}</p>
+        <p className="text-muted">{t.emptySub}</p>
         <Link href="/customer" className="inline-flex h-12 items-center rounded-2xl bg-mango px-6 font-bold text-ink hover:bg-mango-dark">
-          Browse orchards
+          {t.browseOrchards}
         </Link>
       </div>
     );
@@ -47,7 +62,7 @@ async function OrderList() {
   return (
     <ul className="space-y-3">
       {orders.map((o) => {
-        const status = ORDER_STATUS[o.status];
+        const status = orderStatusDisplay(o.status, locale);
         return (
           <li key={o.id}>
             <Link
@@ -59,17 +74,20 @@ async function OrderList() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-ink">
-                  {o.quantityKg} kg {o.batch.variety.name}
+                  {fmtNum(o.quantityKg, locale)} {locale === "bn" ? "কেজি" : "kg"} {o.batch.variety.name}
                 </span>
                 <span className="block truncate text-[13px] text-muted">{o.batch.orchard.name}</span>
                 <span className="block text-[13px] text-muted">
-                  #{orderNumber(o.id)} · {dateLabel(o.createdAt)}
+                  #{orderNumber(o.id)} · {dateLabel(o.createdAt, locale)}
                 </span>
               </span>
               <span className="shrink-0 text-right">
                 <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${status.tone}`}>{status.label}</span>
-                <span className="mt-1.5 block font-display text-lg font-bold text-ink">{taka(o.totalPrice)}</span>
+                <span className="mt-1.5 block font-display text-lg font-bold text-ink">
+                  {taka(o.totalPrice, locale)}
+                </span>
               </span>
+              <span className="sr-only">{custT.from}</span>
             </Link>
           </li>
         );

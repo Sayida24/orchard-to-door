@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { getLocale } from "@/lib/i18n-server";
 import { APPROVAL_HOURS, expireUnapprovedOrders } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
-import { dayLabel, deliveryDays, GIFT_BOX_FEE, openBatchWhere } from "@/lib/shop";
+import { DAY_MS, dateLabel, dayLabel, deliveryDays, DELIVERY_AFTER_DAYS, dhakaDayStart, GIFT_BOX_FEE, openBatchWhere } from "@/lib/shop";
 import { OrderForm } from "./order-form";
 
 export const metadata: Metadata = { title: "Order · Orchiva" };
@@ -21,8 +22,7 @@ export default function OrderPage({ params }: PageProps<"/customer/orchards/[id]
 }
 
 async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireUser();
-  const { id } = await params;
+  const [user, locale, { id }] = await Promise.all([requireUser(), getLocale(), params]);
   await expireUnapprovedOrders(); // kg held by orders nobody approved in 24 hours go back on sale
   const now = new Date();
 
@@ -65,7 +65,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
       variety: b.variety.name,
       pricePerKg: b.pricePerKg,
       availableKg: Math.floor(b.availableKg),
-      picked: `Picked ${dayLabel(b.harvestDate, now)}`,
+      picked: `${locale === "bn" ? "পাড়া হয়েছে" : "Picked"} ${dayLabel(b.harvestDate, now, locale)}`,
     }))
     .filter((b) => b.availableKg >= 1);
 
@@ -75,20 +75,33 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
         {back}
         <p className="rounded-3xl border border-dashed border-[#D6CEBC] bg-white/60 p-6 text-muted">
           {batches.length === 0
-            ? "Nothing from this orchard is on sale right now. Check back after the next harvest."
-            : "Delivery isn't available yet. Please try again later."}
+            ? locale === "bn"
+              ? "এই মুহূর্তে এই বাগানের কোনো আম বিক্রির জন্য নেই। পরবর্তী সংগ্রহের পর আবার দেখুন।"
+              : "Nothing from this orchard is on sale right now. Check back after the next harvest."
+            : locale === "bn"
+              ? "এখনও ডেলিভারি চালু হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
+              : "Delivery isn't available yet. Please try again later."}
         </p>
       </div>
     );
   }
+
+  const todayStart = dhakaDayStart(now).getTime();
+  const dayLabels = DELIVERY_AFTER_DAYS.map((n) => dateLabel(new Date(todayStart + n * DAY_MS), locale));
 
   return (
     <div className="space-y-5">
       <div className="space-y-3">
         {back}
         <div className="px-1">
-          <h1 className="font-display text-[32px] font-semibold tracking-tight text-ink">Your order</h1>
-          <p className="text-muted">Straight from {orchard.name}, packed for you after the seller approves.</p>
+          <h1 className="font-display text-[32px] font-semibold tracking-tight text-ink">
+            {locale === "bn" ? "আপনার অর্ডার" : "Your order"}
+          </h1>
+          <p className="text-muted">
+            {locale === "bn"
+              ? `সরাসরি ${orchard.name} থেকে—বিক্রেতার অনুমোদনের পর আপনার জন্য প্যাক করা হবে।`
+              : `Straight from ${orchard.name}, packed for you after the seller approves.`}
+          </p>
         </div>
       </div>
       <OrderForm
@@ -97,6 +110,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
         batches={batches}
         areas={areas}
         days={deliveryDays(now)}
+        dayLabels={dayLabels}
         contact={{ name: user.name, phone: user.phone }}
         giftFee={GIFT_BOX_FEE}
         approvalHours={APPROVAL_HOURS}

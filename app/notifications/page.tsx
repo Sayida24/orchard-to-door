@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { requireUser } from "@/lib/auth";
+import { dict, fmtNum } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { prisma } from "@/lib/prisma";
 import { dateLabel, timeLabel } from "@/lib/shop";
 import { ui } from "@/lib/ui";
@@ -9,12 +11,23 @@ import { markAllRead, openNotification } from "./actions";
 
 export const metadata: Metadata = { title: "Notifications · Orchiva" };
 
+async function NotificationsTitle() {
+  const locale = await getLocale();
+  return (
+    <h1 className="mb-5 font-display text-[32px] font-semibold tracking-tight text-ink">
+      {dict(locale).nav.notifications}
+    </h1>
+  );
+}
+
 // FR-12 / FR-18: on-site notifications for every role (new orders, status changes,
 // problem-report decisions, reviews).
 export default function NotificationsPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-12 pt-6">
-      <h1 className="mb-5 font-display text-[32px] font-semibold tracking-tight text-ink">Notifications</h1>
+      <Suspense fallback={<div className="mb-5 h-10 w-48 animate-pulse rounded-xl bg-line" />}>
+        <NotificationsTitle />
+      </Suspense>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-3xl bg-line" aria-label="Loading notifications" />}>
         <NotificationList />
       </Suspense>
@@ -23,7 +36,8 @@ export default function NotificationsPage() {
 }
 
 async function NotificationList() {
-  const user = await requireUser();
+  const [user, locale] = await Promise.all([requireUser(), getLocale()]);
+  const t = dict(locale).nav;
   const notes = await prisma.notification.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
@@ -32,16 +46,18 @@ async function NotificationList() {
   const unread = notes.filter((n) => !n.isRead).length;
 
   if (notes.length === 0) {
-    return <p className={`${ui.card} text-stone-600`}>Nothing yet. Updates about your orders will show up here.</p>;
+    return <p className={`${ui.card} text-stone-600`}>{t.noNotifications}</p>;
   }
 
   return (
     <div className="space-y-3">
       {unread > 0 && (
         <form action={markAllRead} className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted">{unread} unread</p>
-          <SubmitButton pendingText="Saving…" className={ui.buttonSecondary}>
-            Mark all as read
+          <p className="text-sm text-muted">
+            {fmtNum(unread, locale)} {t.unread}
+          </p>
+          <SubmitButton pendingText={t.saving} className={ui.buttonSecondary}>
+            {t.markAllRead}
           </SubmitButton>
         </form>
       )}
@@ -66,7 +82,7 @@ async function NotificationList() {
                     {!n.isRead && <span className="sr-only"> (unread)</span>}
                   </span>
                   <span className="block text-xs text-muted">
-                    {dateLabel(n.createdAt)}, {timeLabel(n.createdAt)}
+                    {dateLabel(n.createdAt, locale)}, {timeLabel(n.createdAt, locale)}
                   </span>
                 </span>
               </button>

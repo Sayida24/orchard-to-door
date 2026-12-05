@@ -1,53 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ui } from "@/lib/ui";
-
-const varieties = [
-  {
-    name: "Himsagar",
-    description: "Known for its sweet flavour and smooth texture.",
-    image: "/images/himsagar.jpeg",
-    season: "Popular variety",
-  },
-  {
-    name: "Langra",
-    description: "A much-loved mango with a distinctive taste.",
-    image: "/images/langra.jpeg",
-    season: "Traditional favourite",
-  },
-  {
-    name: "Amrapali",
-    description: "Very sweet, with deep orange flesh.",
-    image: "/images/amrapali.jpeg",
-    season: "Summer favourite",
-  },
-];
-
-const steps = [
-  {
-    number: "01",
-    title: "Discover the harvest",
-    description:
-      "Explore mango varieties and learn about the harvest batches.",
-    icon: "🌳",
-  },
-  {
-    number: "02",
-    title: "See your mango box",
-    description:
-      "Preview your packed box and learn about its quality checks.",
-    icon: "📦",
-  },
-  {
-    number: "03",
-    title: "Verify your box",
-    description:
-      "Use your box QR code to check its journey and details.",
-    icon: "🔎",
-  },
-];
+import { HomeContent } from "./home-content";
 
 export default function Home() {
+<<<<<<< HEAD
   return (
     <main className="orchard-leaf-bg min-h-screen bg-[#FFFDF7]">
       {/* Hero section */}
@@ -242,4 +196,7 @@ export default function Home() {
       </footer>
     </main>
   );
+=======
+  return <HomeContent />;
+>>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
 }
