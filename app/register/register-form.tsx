@@ -65,11 +65,7 @@ export function RegisterForm() {
       </div>
       <div>
         <label htmlFor="email" className={ui.label}>
-<<<<<<< HEAD
-          Email
-=======
           {t.email}
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
         </label>
         <input
           id="email"

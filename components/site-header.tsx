@@ -4,11 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { prisma } from "@/lib/prisma";
-<<<<<<< HEAD
 import { HeaderSearch } from "./header-search";
-=======
 import { LanguageToggle } from "./language-toggle";
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
 import { SignOutButton } from "./sign-out-button";
 
 const pill =
@@ -18,23 +15,15 @@ const pill =
 export function SiteHeader() {
   return (
     <header className="relative z-20 w-full border-b border-line/70 bg-cream/95 backdrop-blur print:hidden">
-<<<<<<< HEAD
-      <div className="mx-auto flex h-[68px] w-full max-w-[1760px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
-        <Link href="/" className="shrink-0 font-display text-[26px] font-bold tracking-tight text-leaf">
+      <div className="mx-auto flex h-[68px] w-full max-w-[1760px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-12">
+        <Link href="/" className="shrink-0 whitespace-nowrap font-display text-[24px] font-bold tracking-tight text-leaf sm:text-[26px]">
           Orchiva
         </Link>
         <Suspense fallback={null}>
           <CustomerSearch />
         </Suspense>
-        <nav aria-label="Account" className="flex shrink-0 items-center gap-2">
-=======
-      <div className="mx-auto flex h-[68px] w-full max-w-5xl items-center justify-between gap-2 px-4 sm:gap-3">
-        <Link href="/" className="font-display text-[24px] font-bold tracking-tight text-leaf whitespace-nowrap sm:text-[26px]">
-          Orchiva
-        </Link>
-        <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Account" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LanguageToggle />
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
           <Suspense fallback={<div className="h-11 w-24" />}>
             <UserMenu />
           </Suspense>
@@ -114,20 +103,16 @@ async function UserMenu() {
           </Link>
         </>
       )}
-<<<<<<< HEAD
-      <NotificationBell userId={user.id} />
-      <span className="hidden text-sm text-muted xl:inline">Hi, {user.name.split(" ")[0]}</span>
-=======
       {(user.role === "SELLER" || user.role === "CUSTOMER") && (
         <Link href="/account" className={pill}>
           {t.myAccount}
         </Link>
       )}
       <NotificationBell userId={user.id} label={t.notifications} />
-      <span className="hidden text-sm text-muted md:inline whitespace-nowrap">
+      {/* Only on wide screens, to leave room for the search bar */}
+      <span className="hidden whitespace-nowrap text-sm text-muted xl:inline">
         {t.hi}, {user.name.split(" ")[0]}
       </span>
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
       <SignOutButton />
     </>
   );

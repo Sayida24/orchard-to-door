@@ -103,25 +103,16 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
   const first = user?.name.split(" ")[0];
 
   return (
-<<<<<<< HEAD
     <div className="space-y-6">
       <section className="space-y-4 text-center">
         <div className="space-y-1">
-          {first && <p className="text-[15px] text-muted">Hello, {first}</p>}
-          <h1 className="mx-auto max-w-3xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl xl:text-5xl">
-            From the Orchard to Your Doorstep
-=======
-    <div className="space-y-9">
-      <section className="space-y-5">
-        <div className="space-y-2">
           {first && (
             <p className="text-[15px] text-muted">
               {t.hello}, {first}
             </p>
           )}
-          <h1 className="max-w-2xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl">
+          <h1 className="mx-auto max-w-3xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl xl:text-5xl">
             {t.heroTitle}
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
           </h1>
         </div>
 
@@ -143,37 +134,23 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
             name="q"
             type="search"
             defaultValue={q}
-<<<<<<< HEAD
-            placeholder="Search orchards or varieties (Himsagar, Langra…)"
-            className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-left text-base text-ink placeholder:text-muted focus:outline-none"
-=======
             placeholder={t.searchPlaceholder}
-            className="h-14 w-full rounded-[18px] border border-line bg-white pl-12 pr-4 text-base text-ink shadow-[0_6px_18px_rgba(27,42,31,0.06)] placeholder:text-muted focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/20"
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
+            className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-left text-base text-ink placeholder:text-muted focus:outline-none"
           />
           {variety && <input type="hidden" name="variety" value={variety} />}
           <button type="submit" className="shrink-0 rounded-full bg-leaf px-6 py-2.5 text-base font-bold text-white hover:bg-leaf-dark">
-            Search
+            {t.searchBtn}
           </button>
         </Form>
 
         <ul className="mx-auto grid max-w-3xl grid-cols-3 gap-3 text-center text-xs font-medium leading-snug text-ink sm:text-sm">
           {[
-<<<<<<< HEAD
-            { label: "Watch today's harvest", icon: <><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></> },
-            { label: "The orchard's own price", icon: <><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r="1" /></> },
-            { label: "Cash on delivery", icon: <><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></> },
-          ].map((t) => (
-            <li key={t.label} className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
-=======
             { label: t.trust1, icon: <><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></> },
             { label: t.trust2, icon: <><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r="1" /></> },
             { label: t.trust3, icon: <><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></> },
           ].map((item) => (
-            <li key={item.label} className="flex flex-col items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-leaf-soft text-leaf">
->>>>>>> b4a6def5e7c612e690f92cd48b526e0bdb5c26df
+            <li key={item.label} className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
                 <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   {item.icon}
                 </svg>
