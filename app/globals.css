@@ -21,6 +21,17 @@
   --color-line: #e9e2d2;
 }
 
+/* Bigger text on every page: all sizes are in rem, so this one setting scales the whole site
+   (17px base on phones, 18px from tablets up, instead of the browser's 16px). */
+html {
+  font-size: 106.25%;
+}
+@media (min-width: 640px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }

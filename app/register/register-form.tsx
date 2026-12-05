@@ -60,7 +60,7 @@ export function RegisterForm() {
       </div>
       <div>
         <label htmlFor="email" className={ui.label}>
-          Email <span className="font-normal text-stone-500">(optional)</span>
+          Email
         </label>
         <input id="email" name="email" type="email" autoComplete="email" defaultValue={v?.email} className={ui.input} />
         {errors?.email && <p className={ui.fieldError}>{errors.email}</p>}

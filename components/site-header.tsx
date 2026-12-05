@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { HeaderSearch } from "./header-search";
 import { SignOutButton } from "./sign-out-button";
 
 const pill =
@@ -11,11 +12,14 @@ const pill =
 export function SiteHeader() {
   return (
     <header className="relative z-20 w-full border-b border-line/70 bg-cream/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-[68px] w-full max-w-5xl items-center justify-between gap-3 px-4">
-        <Link href="/" className="font-display text-[26px] font-bold tracking-tight text-leaf">
+      <div className="mx-auto flex h-[68px] w-full max-w-[1760px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
+        <Link href="/" className="shrink-0 font-display text-[26px] font-bold tracking-tight text-leaf">
           Orchiva
         </Link>
-        <nav aria-label="Account" className="flex items-center gap-2">
+        <Suspense fallback={null}>
+          <CustomerSearch />
+        </Suspense>
+        <nav aria-label="Account" className="flex shrink-0 items-center gap-2">
           <Suspense fallback={<div className="h-11 w-24" />}>
             <UserMenu />
           </Suspense>
@@ -23,6 +27,14 @@ export function SiteHeader() {
       </div>
     </header>
   );
+}
+
+// Customers and visitors get the search bar next to the logo (on laptops and up; on phones
+// it stays on the orchards page, where there is room). Sellers and admins don't.
+async function CustomerSearch() {
+  const user = await getCurrentUser();
+  if (user && user.role !== "CUSTOMER") return null;
+  return <HeaderSearch loggedIn={Boolean(user)} />;
 }
 
 // FR-12 / FR-18: unread notifications for any logged-in user.
@@ -87,7 +99,7 @@ async function UserMenu() {
         </>
       )}
       <NotificationBell userId={user.id} />
-      <span className="hidden text-sm text-muted md:inline">Hi, {user.name.split(" ")[0]}</span>
+      <span className="hidden text-sm text-muted xl:inline">Hi, {user.name.split(" ")[0]}</span>
       <SignOutButton />
     </>
   );

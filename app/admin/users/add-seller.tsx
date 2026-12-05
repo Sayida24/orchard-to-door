@@ -109,7 +109,7 @@ function AddSellerForm({ onAnother, onClose }: { onAnother: () => void; onClose:
         </div>
         <div>
           <label htmlFor="seller-email" className={ui.label}>
-            Email <span className="font-normal text-stone-500">(optional)</span>
+            Email
           </label>
           <input id="seller-email" name="email" type="email" autoComplete="off" defaultValue={v?.email} className={ui.input} />
         </div>
