@@ -5,6 +5,8 @@ import type { Prisma } from "@prisma/client";
 import { ReportPhotos } from "@/components/report-photos";
 import { SubmitButton } from "@/components/submit-button";
 import { requireUser } from "@/lib/auth";
+import { dict, fmtNum, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { parseStoredAi, summaryLine } from "@/lib/inspection";
 import { prisma } from "@/lib/prisma";
 import { dateLabel, orderNumber, taka, timeLabel } from "@/lib/shop";
@@ -12,10 +14,10 @@ import { ui } from "@/lib/ui";
 import { completeReport } from "./actions";
 import { DecideForm } from "./decide-form";
 
-const TABS: { key: string; label: string; where: Prisma.ComplaintWhereInput }[] = [
-  { key: "decide", label: "To decide", where: { status: "OPEN" } },
-  { key: "finish", label: "To finish", where: { status: "APPROVED", completedAt: null } },
-  { key: "done", label: "Done", where: { OR: [{ status: "REJECTED" }, { status: "APPROVED", completedAt: { not: null } }] } },
+const TABS: { key: "decide" | "finish" | "done"; where: Prisma.ComplaintWhereInput }[] = [
+  { key: "decide", where: { status: "OPEN" } },
+  { key: "finish", where: { status: "APPROVED", completedAt: null } },
+  { key: "done", where: { OR: [{ status: "REJECTED" }, { status: "APPROVED", completedAt: { not: null } }] } },
 ];
 
 // FR-21 / FR-25: problem reports on this seller's orders. The seller decides on each one
@@ -23,7 +25,6 @@ const TABS: { key: string; label: string; where: Prisma.ComplaintWhereInput }[] 
 export default function SellerReportsPage({ searchParams }: PageProps<"/seller/reports">) {
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-bold">Problem reports</h1>
       <Suspense fallback={<p className="text-stone-500">Loading reports…</p>}>
         <Reports searchParams={searchParams} />
       </Suspense>
@@ -57,50 +58,55 @@ function loadReports(sellerId: string, where: Prisma.ComplaintWhereInput, newest
 type Report = Awaited<ReturnType<typeof loadReports>>[number];
 
 async function Reports({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireUser(["SELLER"]);
+  const [user, locale, sp] = await Promise.all([requireUser(["SELLER"]), getLocale(), searchParams]);
+  const t = dict(locale).sellerReports;
   await connection();
-  const show = (await searchParams).show;
-  const tab = TABS.find((t) => t.key === show) ?? TABS[0];
+  const show = sp.show;
+  const tab = TABS.find((x) => x.key === show) ?? TABS[0];
   const mine = { order: { batch: { sellerId: user.id } } };
 
   const [counts, reports] = await Promise.all([
-    Promise.all(TABS.map((t) => prisma.complaint.count({ where: { ...t.where, ...mine } }))),
+    Promise.all(TABS.map((x) => prisma.complaint.count({ where: { ...x.where, ...mine } }))),
     loadReports(user.id, tab.where, tab.key === "done"),
   ]);
 
   return (
-    <div className="space-y-5">
-      <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Report steps">
-        {TABS.map((t, i) => (
-          <Link
-            key={t.key}
-            href={t.key === "decide" ? "/seller/reports" : `/seller/reports?show=${t.key}`}
-            aria-current={t === tab ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${
-              t === tab ? "bg-stone-900 text-white" : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
-            }`}
-          >
-            {t.label} ({counts[i]})
-          </Link>
-        ))}
-      </nav>
-
-      {reports.length === 0 ? (
-        <p className={`${ui.card} text-stone-600`}>
-          {tab.key === "decide" ? "No new reports. Nothing to decide." : tab.key === "finish" ? "Nothing to finish." : "No finished reports yet."}
-        </p>
-      ) : (
-        <ul className="space-y-3">
-          {reports.map((r) => (
-            <ReportCard key={r.id} r={r} />
+    <>
+      <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
+      <div className="space-y-5">
+        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Report steps">
+          {TABS.map((x, i) => (
+            <Link
+              key={x.key}
+              href={x.key === "decide" ? "/seller/reports" : `/seller/reports?show=${x.key}`}
+              aria-current={x === tab ? "page" : undefined}
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${
+                x === tab ? "bg-stone-900 text-white" : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              {t.tabs[x.key]} ({fmtNum(counts[i], locale)})
+            </Link>
           ))}
-        </ul>
-      )}
-    </div>
+        </nav>
+
+        {reports.length === 0 ? (
+          <p className={`${ui.card} text-stone-600`}>
+            {tab.key === "decide" ? t.emptyDecide : tab.key === "finish" ? t.emptyFinish : t.emptyDone}
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {reports.map((r) => (
+              <ReportCard key={r.id} r={r} locale={locale} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }
 
-function ReportCard({ r }: { r: Report }) {
+function ReportCard({ r, locale }: { r: Report; locale: Locale }) {
+  const t = dict(locale).sellerReports;
   const o = r.order;
   const ai = parseStoredAi(o.boxes[0]?.aiDetections);
   const refund = r.resolution === "REFUND";
@@ -109,13 +115,15 @@ function ReportCard({ r }: { r: Report }) {
     <li className={`${ui.card} space-y-3`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-bold text-stone-900">{r.reason ?? "Problem"}</p>
+          <p className="font-bold text-stone-900">{r.reason ?? (locale === "bn" ? "সমস্যা" : "Problem")}</p>
           <p className="text-sm text-stone-600">
-            Order #{orderNumber(o.id)} · {o.quantityKg} kg {o.batch.variety.name} · {taka(o.totalPrice)} · {o.batch.orchard.name}
+            {locale === "bn" ? "অর্ডার #" : "Order #"}
+            {orderNumber(o.id)} · {fmtNum(o.quantityKg, locale)} {locale === "bn" ? "কেজি" : "kg"} {o.batch.variety.name} ·{" "}
+            {taka(o.totalPrice, locale)} · {o.batch.orchard.name}
           </p>
         </div>
         <p className="text-xs text-stone-500">
-          Reported {dateLabel(r.createdAt)}, {timeLabel(r.createdAt)}
+          {locale === "bn" ? "অভিযোগ" : "Reported"} {dateLabel(r.createdAt, locale)}, {timeLabel(r.createdAt, locale)}
         </p>
       </div>
 
@@ -124,7 +132,7 @@ function ReportCard({ r }: { r: Report }) {
 
       <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs text-stone-500">Customer</dt>
+          <dt className="text-xs text-stone-500">{t.customer}</dt>
           <dd className="text-stone-800">
             {r.customer.name} ·{" "}
             <a href={`tel:${r.customer.phone}`} className={ui.link}>
@@ -133,24 +141,26 @@ function ReportCard({ r }: { r: Report }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-stone-500">Address</dt>
+          <dt className="text-xs text-stone-500">{t.address}</dt>
           <dd className="text-stone-800">
             {o.address}
             {o.landmark ? ` (${o.landmark})` : ""}, {o.deliveryArea?.name ?? ""}
           </dd>
         </div>
         <div className="sm:col-span-2">
-          <dt className="text-xs text-stone-500">AI check at packing</dt>
+          <dt className="text-xs text-stone-500">{t.aiCheck}</dt>
           <dd className="text-stone-800">
             {ai ? (
               <>
-                {summaryLine(ai.summary) || "No mangoes found"} ·{" "}
+                {summaryLine(ai.summary) || (locale === "bn" ? "কোনো আম পাওয়া যায়নি" : "No mangoes found")} ·{" "}
                 <a href={ai.mediaUrl} target="_blank" rel="noopener noreferrer" className={ui.link}>
-                  {ai.kind === "video" ? "watch the packing video" : "see the packing photo"}
+                  {ai.kind === "video"
+                    ? locale === "bn" ? "প্যাকিংয়ের ভিডিও দেখুন" : "watch the packing video"
+                    : locale === "bn" ? "প্যাকিংয়ের ছবি দেখুন" : "see the packing photo"}
                 </a>
               </>
             ) : (
-              "Not checked"
+              t.notChecked
             )}
           </dd>
         </div>
@@ -162,16 +172,20 @@ function ReportCard({ r }: { r: Report }) {
         <form action={completeReport} className="space-y-2 border-t border-stone-100 pt-3">
           <input type="hidden" name="complaintId" value={r.id} />
           <p className="text-sm font-semibold text-stone-900">
-            You approved: {refund ? `return ${taka(o.totalPrice)} to ${r.customer.name.split(" ")[0]}` : "send a new box"}
+            {locale === "bn"
+              ? `আপনি অনুমোদন করেছেন: ${refund ? `${r.customer.name.split(" ")[0]}-কে ${taka(o.totalPrice, locale)} ফেরত` : "নতুন বক্স পাঠানো"}`
+              : `You approved: ${refund ? `return ${taka(o.totalPrice)} to ${r.customer.name.split(" ")[0]}` : "send a new box"}`}
             {r.adminNote ? ` · “${r.adminNote}”` : ""}
           </p>
-          <SubmitButton pendingText="Saving…">{refund ? "Money returned" : "New box sent"}</SubmitButton>
+          <SubmitButton pendingText={locale === "bn" ? "সংরক্ষণ হচ্ছে…" : "Saving…"}>
+            {refund ? t.moneyReturned : t.newBoxSent}
+          </SubmitButton>
         </form>
       ) : (
         <p className="border-t border-stone-100 pt-3 text-sm text-stone-700">
           {r.status === "REJECTED"
-            ? `Not approved${r.resolvedAt ? ` ${dateLabel(r.resolvedAt)}` : ""}${r.adminNote ? `: ${r.adminNote}` : ""}`
-            : `${refund ? "Money returned" : "New box sent"}${r.completedAt ? ` ${dateLabel(r.completedAt)}` : ""}${r.adminNote ? ` · ${r.adminNote}` : ""}`}
+            ? `${locale === "bn" ? "অনুমোদিত নয়" : "Not approved"}${r.resolvedAt ? ` ${dateLabel(r.resolvedAt, locale)}` : ""}${r.adminNote ? `: ${r.adminNote}` : ""}`
+            : `${refund ? t.moneyReturned : t.newBoxSent}${r.completedAt ? ` ${dateLabel(r.completedAt, locale)}` : ""}${r.adminNote ? ` · ${r.adminNote}` : ""}`}
         </p>
       )}
     </li>

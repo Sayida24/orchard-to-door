@@ -21,9 +21,21 @@
   --color-line: #e9e2d2;
 }
 
-body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+/* Bigger text on every page: all sizes are in rem, so this one setting scales the whole site
+   (17px base on phones, 18px from tablets up, instead of the browser's 16px). */
+html {
+  font-size: 106.25%;
 }
+@media (min-width: 640px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+body {
+  font-family: var(--font-geist-sans), var(--font-bengali), Arial, Helvetica, sans-serif;
+}
+
 /* Subtle botanical mango leaf motifs tucked into the outer edges & corners */
 :root {
   --leaf-sprig-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 340' fill='none'%3E%3Cg stroke='%231F4D2B' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M344 -8 C300 32 258 74 220 120' stroke-opacity='0.34' stroke-width='1.9'/%3E%3Cpath d='M268 68 C216 40 152 46 102 82 C144 108 212 106 268 68 Z' fill='%231F4D2B' fill-opacity='0.15' stroke-opacity='0.30' stroke-width='1.35'/%3E%3Cpath d='M265 69 C212 66 158 70 109 81' stroke-opacity='0.28' stroke-width='1.1'/%3E%3Cpath d='M226 68 C208 56 192 52 177 55 M194 70 C176 60 160 58 146 61 M222 70 C204 83 188 88 172 88 M188 71 C172 82 156 86 142 85' stroke-opacity='0.18' stroke-width='0.9'/%3E%3Cpath d='M244 96 C192 104 142 142 114 196 C166 194 218 154 244 96 Z' fill='%231F4D2B' fill-opacity='0.16' stroke-opacity='0.30' stroke-width='1.35'/%3E%3Cpath d='M242 98 C196 130 156 162 118 192' stroke-opacity='0.28' stroke-width='1.1'/%3E%3Cpath d='M208 122 C188 120 170 124 156 134 M182 142 C164 141 148 146 136 156 M210 124 C206 144 194 160 180 172 M184 144 C180 162 168 176 154 184' stroke-opacity='0.18' stroke-width='0.9'/%3E%3Cpath d='M296 42 C304 94 282 154 238 206 C218 154 238 86 296 42 Z' fill='%231F4D2B' fill-opacity='0.13' stroke-opacity='0.28' stroke-width='1.3'/%3E%3Cpath d='M294 45 C278 100 260 152 240 202' stroke-opacity='0.26' stroke-width='1.05'/%3E%3Cpath d='M280 94 C264 106 254 120 246 136 M266 130 C252 142 244 156 240 168 M281 96 C286 114 284 132 276 148' stroke-opacity='0.17' stroke-width='0.85'/%3E%3Cpath d='M220 120 C176 160 154 216 152 276 C196 242 224 184 220 120 Z' fill='%231F4D2B' fill-opacity='0.11' stroke-opacity='0.25' stroke-width='1.25'/%3E%3Cpath d='M219 122 C194 174 172 222 154 270' stroke-opacity='0.24' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");

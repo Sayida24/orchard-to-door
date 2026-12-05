@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Photo } from "@/components/photo";
 import { getCurrentUser } from "@/lib/auth";
+import { dict, fmtNum } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { expireUnapprovedOrders } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { dayLabel, dhakaDayStart, durationLabel, openBatchWhere, taka, timeLabel, varietyColor } from "@/lib/shop";
@@ -17,7 +19,7 @@ const FALLBACK_COVER = "/images/orchard.png";
 // and the mangoes it has on sale. Tap one to watch and order.
 export default function CustomerHome({ searchParams }: PageProps<"/customer">) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-14 pt-5 sm:pt-8">
+    <main className="mx-auto w-full max-w-[1760px] px-4 pb-14 pt-4 sm:px-6 sm:pt-6 lg:px-12">
       <Suspense fallback={<OrchardsSkeleton />}>
         <Orchards searchParams={searchParams} />
       </Suspense>
@@ -30,6 +32,8 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
   const variety = typeof sp.variety === "string" ? sp.variety : "";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   await connection(); // "today" depends on the request time, so never prerender this part
+  const locale = await getLocale();
+  const t = dict(locale).customer;
   await expireUnapprovedOrders(); // kg held by orders nobody approved in 24 hours go back on sale
   const now = new Date();
   const today = dhakaDayStart(now);
@@ -79,7 +83,7 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
         varieties: [...new Set(o.batches.map((b) => b.variety.name))],
         fromPrice: o.batches.length ? Math.min(...o.batches.map((b) => b.pricePerKg)) : null,
         kgLeft: Math.floor(o.batches.reduce((n, b) => n + b.availableKg, 0)),
-        picked: latest ? dayLabel(latest, now) : null,
+        picked: latest ? dayLabel(latest, now, locale) : null,
         videosToday: o._count.videos,
         rating: ratingOf.get(o.id),
       };
@@ -99,20 +103,29 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
   const first = user?.name.split(" ")[0];
 
   return (
-    <div className="space-y-9">
-      <section className="space-y-5">
-        <div className="space-y-2">
-          {first && <p className="text-[15px] text-muted">Hello, {first}</p>}
-          <h1 className="max-w-2xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl">
-            From the Orchard to Your Doorstep
+    <div className="space-y-6">
+      <section className="space-y-4 text-center">
+        <div className="space-y-1">
+          {first && (
+            <p className="text-[15px] text-muted">
+              {t.hello}, {first}
+            </p>
+          )}
+          <h1 className="mx-auto max-w-3xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl xl:text-5xl">
+            {t.heroTitle}
           </h1>
         </div>
 
-        <Form action="/customer" className="relative max-w-2xl" role="search">
+        {/* On laptops the search bar is in the header, so here it only shows on phones and tablets */}
+        <Form
+          action="/customer"
+          role="search"
+          className="mx-auto flex max-w-3xl items-center rounded-full border-2 border-leaf bg-white p-1.5 shadow-[0_6px_18px_rgba(27,42,31,0.06)] focus-within:ring-2 focus-within:ring-leaf/20 lg:hidden"
+        >
           <label htmlFor="q" className="sr-only">
-            Search orchards or varieties
+            {t.searchPlaceholder}
           </label>
-          <svg aria-hidden="true" className="pointer-events-none absolute left-[18px] top-1/2 h-5 w-5 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
@@ -121,25 +134,28 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
             name="q"
             type="search"
             defaultValue={q}
-            placeholder="Search orchards or varieties"
-            className="h-14 w-full rounded-[18px] border border-line bg-white pl-12 pr-4 text-base text-ink shadow-[0_6px_18px_rgba(27,42,31,0.06)] placeholder:text-muted focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/20"
+            placeholder={t.searchPlaceholder}
+            className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-left text-base text-ink placeholder:text-muted focus:outline-none"
           />
           {variety && <input type="hidden" name="variety" value={variety} />}
+          <button type="submit" className="shrink-0 rounded-full bg-leaf px-6 py-2.5 text-base font-bold text-white hover:bg-leaf-dark">
+            {t.searchBtn}
+          </button>
         </Form>
 
-        <ul className="grid max-w-2xl grid-cols-3 gap-3 text-center text-xs font-medium leading-snug text-ink sm:text-sm">
+        <ul className="mx-auto grid max-w-3xl grid-cols-3 gap-3 text-center text-xs font-medium leading-snug text-ink sm:text-sm">
           {[
-            { label: "Watch today's harvest", icon: <><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></> },
-            { label: "The orchard's own price", icon: <><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r="1" /></> },
-            { label: "Cash on delivery", icon: <><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></> },
-          ].map((t) => (
-            <li key={t.label} className="flex flex-col items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-leaf-soft text-leaf">
+            { label: t.trust1, icon: <><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></> },
+            { label: t.trust2, icon: <><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r="1" /></> },
+            { label: t.trust3, icon: <><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></> },
+          ].map((item) => (
+            <li key={item.label} className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
                 <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  {t.icon}
+                  {item.icon}
                 </svg>
               </span>
-              {t.label}
+              {item.label}
             </li>
           ))}
         </ul>
@@ -149,14 +165,14 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
         <section aria-labelledby="harvest" className="space-y-3">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="harvest" className="font-display text-2xl font-semibold text-ink">
-              Today&apos;s harvest
+              {t.todaysHarvest}
             </h2>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-leaf">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#2E8B47]" />
-              {videos.length} new {videos.length === 1 ? "video" : "videos"}
+              {fmtNum(videos.length, locale)} {videos.length === 1 ? t.newVideo : t.newVideos}
             </span>
           </div>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-12 lg:px-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {videos.map((v) => (
               <li key={v.id} className="w-56 shrink-0 snap-start">
                 <Link href={`/customer/orchards/${v.orchard.id}`} className="group block space-y-2 rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-leaf">
@@ -171,9 +187,9 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
                       </span>
                     ) : null}
                   </span>
-                  <span className="block text-sm font-semibold text-ink">{v.title ?? "Harvest video"}</span>
+                  <span className="block text-sm font-semibold text-ink">{v.title ?? t.harvestVideo}</span>
                   <span className="-mt-1.5 block text-xs text-muted">
-                    {v.orchard.name} · {timeLabel(v.recordedAt)}
+                    {v.orchard.name} · {timeLabel(v.recordedAt, locale)}
                   </span>
                 </Link>
               </li>
@@ -183,7 +199,7 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
       )}
 
       {varieties.length > 0 && (
-        <nav aria-label="Filter by variety" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Filter by variety" className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:-mx-12 lg:px-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ul className="flex gap-2">
             {[{ name: "" }, ...varieties].map((v) => {
               const active = v.name === variety;
@@ -197,7 +213,7 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
                     }`}
                   >
                     {v.name && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: varietyColor(v.name) }} />}
-                    {v.name || "All"}
+                    {v.name || t.all}
                   </Link>
                 </li>
               );
@@ -209,22 +225,22 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
       <section aria-labelledby="orchards" className="space-y-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="orchards" className="font-display text-2xl font-semibold text-ink">
-            {filtering ? (variety ? `${variety} on sale` : "Search results") : "Orchards selling today"}
+            {filtering ? (variety ? `${variety} ${t.onSaleSuffix}` : t.searchResults) : t.orchardsSelling}
           </h2>
           <span className="text-sm text-muted">
-            {orchards.length} {orchards.length === 1 ? "orchard" : "orchards"}
+            {fmtNum(orchards.length, locale)} {orchards.length === 1 ? t.orchardWord : t.orchardsWord}
           </span>
         </div>
 
         {orchards.length === 0 ? (
           <p className="rounded-3xl border border-dashed border-[#D6CEBC] bg-white/60 p-6 text-center text-muted">
-            {variety ? `No orchard has ${variety} on sale right now.` : "No orchards match your search."}{" "}
+            {variety ? t.noVarietySale : t.noSearchMatch}{" "}
             <Link href="/customer" className="font-semibold text-leaf underline-offset-2 hover:underline">
-              Show all orchards
+              {t.showAllOrchards}
             </Link>
           </p>
         ) : (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {orchards.map((o) => {
               const onSale = o.fromPrice !== null;
               return (
@@ -242,17 +258,22 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
                       {o.videosToday > 0 ? (
                         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-leaf px-3 py-1.5 text-xs font-semibold text-white">
                           <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#9BE29B]" />
-                          {o.videosToday} {o.videosToday === 1 ? "video" : "videos"} today
+                          {fmtNum(o.videosToday, locale)} {o.videosToday === 1 ? t.videoToday : t.videosToday}
                         </span>
                       ) : (
-                        <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white">No video today</span>
+                        <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white">
+                          {t.noVideoToday}
+                        </span>
                       )}
                       {onSale ? (
                         <span className="absolute bottom-3 right-3 rounded-[14px] bg-white px-3 py-1.5 text-xs font-medium text-ink shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
-                          from <strong className="font-display text-xl font-bold">{taka(o.fromPrice!)}</strong>/kg
+                          {t.from} <strong className="font-display text-xl font-bold">{taka(o.fromPrice!, locale)}</strong>
+                          {t.perKg}
                         </span>
                       ) : (
-                        <span className="absolute bottom-3 right-3 rounded-[14px] bg-ink px-3 py-2 text-[13px] font-semibold text-white">Nothing on sale today</span>
+                        <span className="absolute bottom-3 right-3 rounded-[14px] bg-ink px-3 py-2 text-[13px] font-semibold text-white">
+                          {t.nothingOnSale}
+                        </span>
                       )}
                     </div>
                     <div className="flex flex-1 flex-col gap-2.5 p-4 pb-4">
@@ -268,11 +289,11 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
                         {o.rating?._avg.rating != null ? (
                           <span className="inline-flex items-center gap-1 text-ink">
                             <svg aria-hidden="true" className="h-[15px] w-[15px]" viewBox="0 0 24 24"><path fill="#E0890B" d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.18.56l1.28 5.39a.56.56 0 0 1-.84.61l-4.72-2.88a.56.56 0 0 0-.59 0l-4.73 2.88a.56.56 0 0 1-.84-.61l1.29-5.39a.56.56 0 0 0-.18-.56l-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .47-.35Z" /></svg>
-                            <strong>{o.rating._avg.rating.toFixed(1)}</strong>
-                            <span className="text-muted">({o.rating._count._all})</span>
+                            <strong>{fmtNum(o.rating._avg.rating.toFixed(1), locale)}</strong>
+                            <span className="text-muted">({fmtNum(o.rating._count._all, locale)})</span>
                           </span>
                         ) : (
-                          <span>No reviews yet</span>
+                          <span>{t.noReviewsYet}</span>
                         )}
                       </div>
                       {o.varieties.length > 0 && (
@@ -286,7 +307,9 @@ async function Orchards({ searchParams }: { searchParams: Promise<Record<string,
                       )}
                       <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#F1EBDD] pt-3">
                         <span className="text-[13px] text-muted">
-                          {onSale ? `Picked ${o.picked} · ${o.kgLeft} kg left` : "Back after the next harvest"}
+                          {onSale
+                            ? `${t.picked} ${o.picked} · ${fmtNum(o.kgLeft, locale)} ${t.kgLeft}`
+                            : t.backAfterHarvest}
                         </span>
                         <span
                           aria-hidden="true"
@@ -317,7 +340,7 @@ function OrchardsSkeleton() {
     <div className="space-y-6" aria-busy="true" aria-label="Loading orchards">
       <div className="h-24 max-w-xl animate-pulse rounded-2xl bg-line" />
       <div className="h-14 max-w-2xl animate-pulse rounded-[18px] bg-line" />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-80 animate-pulse rounded-3xl bg-line" />
         ))}

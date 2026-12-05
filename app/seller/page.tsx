@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import type { OrderStatus } from "@prisma/client";
 import { Stars } from "@/components/stars";
 import { requireUser } from "@/lib/auth";
+import { dict, fmtNum } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { syncOrchardVideoWarnings } from "@/lib/orchard-videos";
 import { expireUnapprovedOrders } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +25,8 @@ export default function SellerHome() {
 // The seller's to-do list: orders to pack and send, approved refunds or new boxes,
 // what's on sale, and the latest notifications.
 async function Overview() {
-  const user = await requireUser(["SELLER"]);
+  const [user, locale] = await Promise.all([requireUser(["SELLER"]), getLocale()]);
+  const t = dict(locale).seller;
   await connection();
   await expireUnapprovedOrders();
   const videoWarnings = await syncOrchardVideoWarnings(user.id);
@@ -56,44 +59,51 @@ async function Overview() {
   const cards = [
     {
       href: "/seller/orders",
-      title: "To approve",
+      title: t.toApprove,
       value: count("PLACED"),
-      note: "within 24 hours",
+      note: t.within24h,
       alert: count("PLACED") > 0,
     },
-    { href: "/seller/orders?show=approved", title: "To pack", value: count("APPROVED"), note: "approved orders", alert: false },
-    { href: "/seller/orders?show=packed", title: "To dispatch", value: count("PACKED"), note: "packed, not sent", alert: false },
-    { href: "/seller/orders?show=dispatched", title: "On the way", value: count("DISPATCHED"), note: "with customers soon", alert: false },
+    { href: "/seller/orders?show=approved", title: t.toPack, value: count("APPROVED"), note: t.approvedOrders, alert: false },
+    { href: "/seller/orders?show=packed", title: t.toDispatch, value: count("PACKED"), note: t.packedNotSent, alert: false },
+    { href: "/seller/orders?show=dispatched", title: t.onTheWay, value: count("DISPATCHED"), note: t.withCustomersSoon, alert: false },
     {
       href: "/seller/orders",
-      title: "Refunds & new boxes",
+      title: t.refundsAndBoxes,
       value: toFinish,
-      note: toFinish ? "approved, still to do" : "nothing to do",
+      note: toFinish ? t.approvedToDo : t.nothingToDo,
       alert: toFinish > 0,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Hi {user.name.split(" ")[0]}</h1>
-        <p className="text-sm text-stone-600">{orchards.map((o) => o.name).join(" · ") || "No orchard yet"}</p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold">
+            {t.hi} {user.name.split(" ")[0]}
+          </h1>
+          <p className="text-sm text-stone-600">{orchards.map((o) => o.name).join(" · ") || t.noOrchardYet}</p>
+        </div>
+        <Link href="/seller/sales" className={`${ui.link} text-sm font-semibold`}>
+          {t.viewSalesCharts}
+        </Link>
       </div>
 
       {orchards.length === 0 && (
         <div className={`${ui.card} space-y-3`}>
-          <p className="font-semibold">Welcome! Start by creating your orchard profile.</p>
-          <p className="text-sm text-stone-600">
-            Add your orchard&apos;s name, location and a photo. Then list your harvest batches and customers can order.
-          </p>
+          <p className="font-semibold">{t.welcomeTitle}</p>
+          <p className="text-sm text-stone-600">{t.welcomeSub}</p>
           <Link href="/seller/orchards/new" className={ui.button}>
-            Create your orchard
+            {t.createOrchard}
           </Link>
         </div>
       )}
       {paused.map((o) => (
         <p key={o.id} role="status" className="rounded-2xl border border-stone-400 bg-stone-100 px-4 py-3 text-sm font-semibold text-stone-800">
-          An admin paused {o.name}. Customers can&apos;t order from it until it&apos;s resumed. Orders already placed carry on.
+          {locale === "bn"
+            ? `একজন অ্যাডমিন ${o.name} সাময়িকভাবে বন্ধ রেখেছেন। পুনরায় চালু না হওয়া পর্যন্ত ক্রেতারা অর্ডার করতে পারবেন না, তবে চলমান অর্ডারগুলো এগিয়ে যাবে।`
+            : `An admin paused ${o.name}. Customers can't order from it until it's resumed. Orders already placed carry on.`}
         </p>
       ))}
       {videoWarnings.map((w) => (
@@ -103,11 +113,19 @@ async function Overview() {
           className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
         >
           <span>
-            <strong>{w.orchardName}</strong> has {w.count} videos and the oldest is over 1 month old. Please remove old
-            videos when you can (you can still upload new ones).
+            {locale === "bn" ? (
+              <>
+                <strong>{w.orchardName}</strong>-এ {fmtNum(w.count, locale)}টি ভিডিও আছে এবং সবচেয়ে পুরনোটি ১ মাসের বেশি পুরনো। সুযোগ পেলে পুরনো ভিডিও মুছে ফেলুন।
+              </>
+            ) : (
+              <>
+                <strong>{w.orchardName}</strong> has {w.count} videos and the oldest is over 1 month old. Please remove old
+                videos when you can (you can still upload new ones).
+              </>
+            )}
           </span>
           <Link href={`/seller/media?orchard=${w.orchardId}`} className="font-semibold underline underline-offset-2">
-            Manage videos →
+            {locale === "bn" ? "ভিডিও পরিচালনা →" : "Manage videos →"}
           </Link>
         </div>
       ))}
@@ -120,7 +138,7 @@ async function Overview() {
               className={`${ui.card} block h-full hover:border-amber-400 ${c.alert ? "border-red-300 bg-red-50" : ""}`}
             >
               <p className="text-sm text-stone-600">{c.title}</p>
-              <p className="mt-1 text-3xl font-bold">{c.value}</p>
+              <p className="mt-1 text-3xl font-bold">{fmtNum(c.value, locale)}</p>
               <p className={`text-xs ${c.alert ? "font-semibold text-red-800" : "text-stone-500"}`}>{c.note}</p>
             </Link>
           </li>
@@ -129,32 +147,40 @@ async function Overview() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Link href="/seller/batches" className="rounded-2xl border border-stone-200 bg-stone-50 p-4 hover:border-amber-400">
-          <p className="text-xs text-stone-600">On sale now</p>
-          <p className="mt-1 text-xl font-bold text-stone-900">{kgOnSale} kg</p>
+          <p className="text-xs text-stone-600">{t.onSaleNow}</p>
+          <p className="mt-1 text-xl font-bold text-stone-900">
+            {fmtNum(kgOnSale, locale)} {locale === "bn" ? "কেজি" : "kg"}
+          </p>
           <p className="text-xs text-stone-500">
-            in {onSale.length} batch{onSale.length === 1 ? "" : "es"}
+            {locale === "bn"
+              ? `${fmtNum(onSale.length, locale)} ${t.batches}`
+              : `in ${onSale.length} batch${onSale.length === 1 ? "" : "es"}`}
           </p>
         </Link>
         <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-          <p className="text-xs text-stone-600">Delivered, last 7 days</p>
-          <p className="mt-1 text-xl font-bold text-stone-900">{taka(week._sum.totalPrice ?? 0)}</p>
+          <p className="text-xs text-stone-600">{t.deliveredLast7}</p>
+          <p className="mt-1 text-xl font-bold text-stone-900">{taka(week._sum.totalPrice ?? 0, locale)}</p>
           <p className="text-xs text-stone-500">
-            {week._count._all} order{week._count._all === 1 ? "" : "s"}, cash on delivery
+            {locale === "bn"
+              ? `${fmtNum(week._count._all, locale)} ${week._count._all === 1 ? t.orderCod : t.ordersCod}`
+              : `${week._count._all} order${week._count._all === 1 ? "" : "s"}, cash on delivery`}
           </p>
         </div>
         <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-          <p className="text-xs text-stone-600">Customer rating</p>
+          <p className="text-xs text-stone-600">{t.customerRating}</p>
           {ratings._avg.rating !== null ? (
             <>
               <p className="mt-1 flex items-center gap-2 text-xl font-bold text-stone-900">
-                {ratings._avg.rating.toFixed(1)} <Stars rating={ratings._avg.rating} />
+                {fmtNum(ratings._avg.rating.toFixed(1), locale)} <Stars rating={ratings._avg.rating} />
               </p>
               <p className="text-xs text-stone-500">
-                {ratings._count._all} review{ratings._count._all === 1 ? "" : "s"}
+                {locale === "bn"
+                  ? `${fmtNum(ratings._count._all, locale)}টি রিভিউ`
+                  : `${ratings._count._all} review${ratings._count._all === 1 ? "" : "s"}`}
               </p>
             </>
           ) : (
-            <p className="mt-1 text-sm text-stone-600">No reviews yet</p>
+            <p className="mt-1 text-sm text-stone-600">{t.noReviewsYet}</p>
           )}
         </div>
       </div>
@@ -162,21 +188,21 @@ async function Overview() {
       <section aria-labelledby="latest" className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <h2 id="latest" className="font-semibold">
-            Latest notifications
+            {t.latestNotifications}
           </h2>
           <Link href="/notifications" className={`${ui.link} text-sm`}>
-            See all
+            {t.seeAll}
           </Link>
         </div>
         {notes.length === 0 ? (
-          <p className="text-sm text-stone-600">Nothing yet. New orders and reviews show up here.</p>
+          <p className="text-sm text-stone-600">{t.noNotesYet}</p>
         ) : (
           <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
             {notes.map((n) => (
               <li key={n.id} className="px-4 py-3">
                 <p className={`text-sm ${n.isRead ? "text-stone-700" : "font-semibold text-stone-900"}`}>{n.message}</p>
                 <p className="text-xs text-stone-500">
-                  {dateLabel(n.createdAt)}, {timeLabel(n.createdAt)}
+                  {dateLabel(n.createdAt, locale)}, {timeLabel(n.createdAt, locale)}
                 </p>
               </li>
             ))}
