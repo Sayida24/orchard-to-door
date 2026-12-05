@@ -1,12 +1,14 @@
+
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ui } from "@/lib/ui";
 import { requestPasswordReset, type ForgotState } from "./actions";
 
 export function ForgotForm() {
   const [state, action, pending] = useActionState<ForgotState, FormData>(requestPasswordReset, undefined);
+  const [formatError, setFormatError] = useState("");
 
   if (state?.done) {
     return (
@@ -31,8 +33,24 @@ export function ForgotForm() {
     );
   }
 
+  function handleSubmit(formData: FormData) {
+    const identifier = String(formData.get("identifier") || "").trim();
+
+    // Allow Bangladeshi phone numbers or valid email addresses
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phonePattern = /^01[3-9]\d{8}$/;
+
+    if (!emailPattern.test(identifier) && !phonePattern.test(identifier)) {
+      setFormatError("Please enter a valid email address or phone number.");
+      return;
+    }
+
+    setFormatError("");
+    action(formData);
+  }
+
   return (
-    <form action={action} className="space-y-4">
+    <form action={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="identifier" className={ui.label}>
           Phone or email
@@ -44,17 +62,21 @@ export function ForgotForm() {
           autoComplete="username"
           placeholder="01XXXXXXXXX or you@example.com"
           defaultValue={state?.identifier}
+          onChange={() => setFormatError("")}
           className={ui.input}
         />
       </div>
-      {state?.error && (
+
+      {(formatError || state?.error) && (
         <p role="alert" className={ui.fieldError}>
-          {state.error}
+          {formatError || state?.error}
         </p>
       )}
+
       <button type="submit" disabled={pending} className={`${ui.button} w-full`}>
         {pending ? "Sending…" : "Send reset link"}
       </button>
+
       <p className="text-center text-sm text-stone-600">
         Remembered it?{" "}
         <Link href="/login" className={ui.link}>
