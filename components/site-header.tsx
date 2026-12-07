@@ -6,17 +6,17 @@ import { getLocale } from "@/lib/i18n-server";
 import { prisma } from "@/lib/prisma";
 import { HeaderSearch } from "./header-search";
 import { LanguageToggle } from "./language-toggle";
-import { SignOutButton } from "./sign-out-button";
+import { ProfileMenu } from "./profile-menu";
 
 const pill =
-  "inline-flex h-11 items-center rounded-full border border-line bg-white px-3.5 text-sm font-semibold text-ink hover:border-[#CFC7B5] hover:bg-cream whitespace-nowrap sm:px-4";
+  "inline-flex h-9 items-center rounded-full border border-line bg-white px-2.5 text-xs font-semibold text-ink hover:border-[#CFC7B5] hover:bg-cream whitespace-nowrap sm:h-10 sm:px-4 sm:text-sm";
 
 // The logo renders instantly; the user menu reads the session, so it streams in.
 export function SiteHeader() {
   return (
     <header className="relative z-20 w-full border-b border-line/70 bg-cream/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-[68px] w-full max-w-[1760px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-12">
-        <Link href="/" className="shrink-0 whitespace-nowrap font-display text-[24px] font-bold tracking-tight text-leaf sm:text-[26px]">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1760px] items-center justify-between gap-2 px-3 sm:h-[68px] sm:gap-3 sm:px-6 lg:px-12">
+        <Link href="/" className="shrink-0 whitespace-nowrap font-display text-[21px] font-bold tracking-tight text-leaf sm:text-[26px]">
           Orchiva
         </Link>
         <Suspense fallback={null}>
@@ -24,7 +24,7 @@ export function SiteHeader() {
         </Suspense>
         <nav aria-label="Account" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LanguageToggle />
-          <Suspense fallback={<div className="h-11 w-24" />}>
+          <Suspense fallback={<div className="h-9 w-20 sm:h-10 sm:w-24" />}>
             <UserMenu />
           </Suspense>
         </nav>
@@ -48,9 +48,9 @@ async function NotificationBell({ userId, label }: { userId: string; label: stri
     <Link
       href="/notifications"
       aria-label={unread ? `${label}, ${unread}` : label}
-      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink hover:border-[#CFC7B5] hover:bg-cream"
+      className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink hover:border-[#CFC7B5] hover:bg-cream sm:h-10 sm:w-10"
     >
-      <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg aria-hidden="true" className="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
@@ -73,7 +73,7 @@ async function UserMenu() {
         <Link href="/login" className={pill}>
           {t.login}
         </Link>
-        <Link href="/register" className="inline-flex h-11 items-center rounded-full bg-mango px-3.5 text-sm font-bold text-ink hover:bg-mango-dark whitespace-nowrap sm:px-4">
+        <Link href="/register" className="inline-flex h-9 items-center rounded-full bg-mango px-3 text-xs font-bold text-ink hover:bg-mango-dark whitespace-nowrap sm:h-10 sm:px-4 sm:text-sm">
           {t.signup}
         </Link>
       </>
@@ -103,17 +103,15 @@ async function UserMenu() {
           </Link>
         </>
       )}
-      {(user.role === "SELLER" || user.role === "CUSTOMER") && (
-        <Link href="/account" className={pill}>
-          {t.myAccount}
-        </Link>
-      )}
       <NotificationBell userId={user.id} label={t.notifications} />
       {/* Only on wide screens, to leave room for the search bar */}
       <span className="hidden whitespace-nowrap text-sm text-muted xl:inline">
         {t.hi}, {user.name.split(" ")[0]}
       </span>
-      <SignOutButton />
+      <ProfileMenu
+        name={user.name}
+        canViewProfile={user.role === "SELLER" || user.role === "CUSTOMER"}
+      />
     </>
   );
 }
