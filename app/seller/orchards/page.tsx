@@ -45,14 +45,14 @@ async function OrchardList() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {orchards.map((o) => (
         <li key={o.id}>
           <Link
             href={`/seller/orchards/${o.id}`}
             className={`${ui.card} block h-full space-y-1 overflow-hidden hover:border-amber-400`}
           >
-            <div className="-mx-5 -mt-5 mb-3 h-36 bg-stone-200">
+            <div className="-mx-5 -mt-5 mb-3 aspect-[16/9] overflow-hidden bg-stone-200">
               {o.photoUrls[0] ? (
                 <Photo src={o.photoUrls[0]} alt="" className="h-full w-full object-cover" />
               ) : (

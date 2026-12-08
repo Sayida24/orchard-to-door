@@ -12,14 +12,14 @@ export function SellerNav() {
 
   const links = [
     { href: "/seller", label: t.overview },
-    { href: "/seller/sales", label: t.sales },
     { href: "/seller/orchards", label: t.orchards },
     { href: "/seller/batches", label: t.batches },
+    { href: "/seller/media", label: t.media },
     { href: "/seller/orders", label: t.orders },
-    { href: "/seller/reports", label: t.reports },
     { href: "/seller/inspection", label: t.inspection },
     { href: "/seller/qr", label: t.qr },
-    { href: "/seller/media", label: t.media },
+    { href: "/seller/reports", label: t.reports },
+    { href: "/seller/sales", label: t.sales },
   ];
 
   return (
