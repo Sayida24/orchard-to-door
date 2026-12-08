@@ -23,8 +23,7 @@ export function SiteHeader() {
           <CustomerSearch />
         </Suspense>
         <nav aria-label="Account" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <LanguageToggle />
-          <Suspense fallback={<div className="h-9 w-20 sm:h-10 sm:w-24" />}>
+          <Suspense fallback={<div className="h-9 w-28 sm:h-10 sm:w-32" />}>
             <UserMenu />
           </Suspense>
         </nav>
@@ -70,6 +69,7 @@ async function UserMenu() {
   if (!user) {
     return (
       <>
+        <LanguageToggle />
         <Link href="/login" className={pill}>
           {t.login}
         </Link>
@@ -82,6 +82,7 @@ async function UserMenu() {
 
   return (
     <>
+      {user.role !== "CUSTOMER" && <LanguageToggle />}
       {user.role === "ADMIN" && (
         <Link href="/admin" className={pill}>
           {t.admin}

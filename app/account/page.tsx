@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { ui } from "@/lib/ui";
-import { PasswordForm, ProfileForm } from "./account-forms";
+import { LanguageForm, PasswordForm, ProfileForm } from "./account-forms";
 
 export const metadata: Metadata = { title: "My account · Orchiva" };
 
@@ -52,6 +52,10 @@ async function AccountDetails() {
 
       <section className={ui.card}>
         <PasswordForm />
+      </section>
+
+      <section className={ui.card}>
+        <LanguageForm />
       </section>
 
       <p className="text-sm">
