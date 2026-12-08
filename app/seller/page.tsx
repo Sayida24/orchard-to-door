@@ -77,15 +77,15 @@ async function Overview() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t.hi} {user.name.split(" ")[0]}
           </h1>
-          <p className="text-sm text-stone-600">{orchards.map((o) => o.name).join(" · ") || t.noOrchardYet}</p>
+          <p className="text-sm text-stone-600 sm:text-base">{orchards.map((o) => o.name).join(" · ") || t.noOrchardYet}</p>
         </div>
-        <Link href="/seller/sales" className={`${ui.link} text-sm font-semibold`}>
+        <Link href="/seller/sales" className={`${ui.link} inline-block text-sm font-semibold sm:text-base`}>
           {t.viewSalesCharts}
         </Link>
       </div>
@@ -130,78 +130,78 @@ async function Overview() {
         </div>
       ))}
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-5">
         {cards.map((c) => (
           <li key={c.title}>
             <Link
               href={c.href}
-              className={`${ui.card} block h-full hover:border-amber-400 ${c.alert ? "border-red-300 bg-red-50" : ""}`}
+              className={`${ui.card} block h-full p-6 hover:border-amber-400 sm:p-7 ${c.alert ? "border-red-300 bg-red-50" : ""}`}
             >
-              <p className="text-sm text-stone-600">{c.title}</p>
-              <p className="mt-1 text-3xl font-bold">{fmtNum(c.value, locale)}</p>
-              <p className={`text-xs ${c.alert ? "font-semibold text-red-800" : "text-stone-500"}`}>{c.note}</p>
+              <p className="text-sm font-medium text-stone-600 sm:text-base">{c.title}</p>
+              <p className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{fmtNum(c.value, locale)}</p>
+              <p className={`mt-1.5 text-xs sm:text-sm ${c.alert ? "font-semibold text-red-800" : "text-stone-500"}`}>{c.note}</p>
             </Link>
           </li>
         ))}
       </ul>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Link href="/seller/batches" className="rounded-2xl border border-stone-200 bg-stone-50 p-4 hover:border-amber-400">
-          <p className="text-xs text-stone-600">{t.onSaleNow}</p>
-          <p className="mt-1 text-xl font-bold text-stone-900">
+      <div className="grid gap-4 sm:grid-cols-3 lg:gap-5">
+        <Link href="/seller/batches" className="rounded-2xl border border-stone-200 bg-stone-50 p-6 hover:border-amber-400 sm:p-7">
+          <p className="text-sm font-medium text-stone-600">{t.onSaleNow}</p>
+          <p className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">
             {fmtNum(kgOnSale, locale)} {locale === "bn" ? "কেজি" : "kg"}
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="mt-1 text-sm text-stone-500">
             {locale === "bn"
               ? `${fmtNum(onSale.length, locale)} ${t.batches}`
               : `in ${onSale.length} batch${onSale.length === 1 ? "" : "es"}`}
           </p>
         </Link>
-        <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-          <p className="text-xs text-stone-600">{t.deliveredLast7}</p>
-          <p className="mt-1 text-xl font-bold text-stone-900">{taka(week._sum.totalPrice ?? 0, locale)}</p>
-          <p className="text-xs text-stone-500">
+        <div className="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+          <p className="text-sm font-medium text-stone-600">{t.deliveredLast7}</p>
+          <p className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">{taka(week._sum.totalPrice ?? 0, locale)}</p>
+          <p className="mt-1 text-sm text-stone-500">
             {locale === "bn"
               ? `${fmtNum(week._count._all, locale)} ${week._count._all === 1 ? t.orderCod : t.ordersCod}`
               : `${week._count._all} order${week._count._all === 1 ? "" : "s"}, cash on delivery`}
           </p>
         </div>
-        <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-          <p className="text-xs text-stone-600">{t.customerRating}</p>
+        <div className="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+          <p className="text-sm font-medium text-stone-600">{t.customerRating}</p>
           {ratings._avg.rating !== null ? (
             <>
-              <p className="mt-1 flex items-center gap-2 text-xl font-bold text-stone-900">
-                {fmtNum(ratings._avg.rating.toFixed(1), locale)} <Stars rating={ratings._avg.rating} />
+              <p className="mt-2 flex items-center gap-2.5 text-2xl font-bold text-stone-900 sm:text-3xl">
+                {fmtNum(ratings._avg.rating.toFixed(1), locale)} <Stars rating={ratings._avg.rating} size="h-5 w-5" />
               </p>
-              <p className="text-xs text-stone-500">
+              <p className="mt-1 text-sm text-stone-500">
                 {locale === "bn"
                   ? `${fmtNum(ratings._count._all, locale)}টি রিভিউ`
                   : `${ratings._count._all} review${ratings._count._all === 1 ? "" : "s"}`}
               </p>
             </>
           ) : (
-            <p className="mt-1 text-sm text-stone-600">{t.noReviewsYet}</p>
+            <p className="mt-2 text-base text-stone-600">{t.noReviewsYet}</p>
           )}
         </div>
       </div>
 
-      <section aria-labelledby="latest" className="space-y-2">
+      <section aria-labelledby="latest" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="latest" className="font-semibold">
+          <h2 id="latest" className="text-lg font-bold sm:text-xl">
             {t.latestNotifications}
           </h2>
-          <Link href="/notifications" className={`${ui.link} text-sm`}>
+          <Link href="/notifications" className={`${ui.link} text-sm sm:text-base`}>
             {t.seeAll}
           </Link>
         </div>
         {notes.length === 0 ? (
-          <p className="text-sm text-stone-600">{t.noNotesYet}</p>
+          <p className="text-base text-stone-600">{t.noNotesYet}</p>
         ) : (
-          <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+          <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white shadow-sm">
             {notes.map((n) => (
-              <li key={n.id} className="px-4 py-3">
-                <p className={`text-sm ${n.isRead ? "text-stone-700" : "font-semibold text-stone-900"}`}>{n.message}</p>
-                <p className="text-xs text-stone-500">
+              <li key={n.id} className="px-5 py-4 sm:px-6">
+                <p className={`text-sm sm:text-base ${n.isRead ? "text-stone-700" : "font-semibold text-stone-900"}`}>{n.message}</p>
+                <p className="mt-1 text-xs text-stone-500 sm:text-sm">
                   {dateLabel(n.createdAt, locale)}, {timeLabel(n.createdAt, locale)}
                 </p>
               </li>
