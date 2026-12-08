@@ -206,3 +206,44 @@ export function PasswordForm() {
     </form>
   );
 }
+
+export function LanguageForm() {
+  const { locale, setLocale } = useLanguage();
+  const t = dict(locale).account;
+
+  return (
+    <div className="space-y-4">
+      <div className="border-b border-line pb-3">
+        <h2 className="text-lg font-semibold text-ink">{t.language}</h2>
+        <p className="text-sm text-muted">{t.languageSub}</p>
+      </div>
+
+      <div className="flex flex-wrap gap-3" role="group" aria-label={t.language}>
+        <button
+          type="button"
+          onClick={() => setLocale("en")}
+          aria-pressed={locale === "en"}
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+            locale === "en"
+              ? "bg-leaf text-white"
+              : "border border-line bg-white text-ink hover:border-[#CFC7B5] hover:bg-cream"
+          }`}
+        >
+          {t.english}
+        </button>
+        <button
+          type="button"
+          onClick={() => setLocale("bn")}
+          aria-pressed={locale === "bn"}
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+            locale === "bn"
+              ? "bg-leaf text-white"
+              : "border border-line bg-white text-ink hover:border-[#CFC7B5] hover:bg-cream"
+          }`}
+        >
+          {t.bangla}
+        </button>
+      </div>
+    </div>
+  );
+}

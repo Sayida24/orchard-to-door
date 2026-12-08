@@ -4,34 +4,31 @@ import { useLanguage } from "./language-provider";
 
 export function LanguageToggle() {
   const { locale, setLocale } = useLanguage();
+  const isEn = locale === "en";
 
   return (
-    <div
-      role="group"
-      aria-label="Language"
-      className="inline-flex h-8 shrink-0 items-center rounded-full border border-line bg-white p-0.5 sm:h-9"
+    <button
+      type="button"
+      onClick={() => setLocale(isEn ? "bn" : "en")}
+      aria-label={isEn ? "Switch language to Bangla" : "Switch language to English"}
+      title={isEn ? "Switch to বাংলা" : "Switch to English"}
+      className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border border-line bg-white px-2.5 text-xs font-bold text-ink transition-colors hover:border-[#CFC7B5] hover:bg-cream whitespace-nowrap sm:h-10 sm:px-3"
     >
-      <button
-        type="button"
-        onClick={() => setLocale("en")}
-        aria-pressed={locale === "en"}
-        className={`h-7 rounded-full px-2 text-[11px] font-bold transition-colors whitespace-nowrap sm:h-8 sm:px-2.5 sm:text-xs ${
-          locale === "en" ? "bg-leaf text-white" : "text-muted hover:text-ink"
-        }`}
+      <svg
+        aria-hidden="true"
+        className="h-3.5 w-3.5 text-leaf sm:h-4 sm:w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => setLocale("bn")}
-        aria-pressed={locale === "bn"}
-        className={`h-7 rounded-full px-2 text-[11px] font-bold transition-colors whitespace-nowrap sm:h-8 sm:px-2.5 sm:text-xs ${
-          locale === "bn" ? "bg-leaf text-white" : "text-muted hover:text-ink"
-        }`}
-      >
-        <span className="sm:hidden">বাং</span>
-        <span className="hidden sm:inline">বাংলা</span>
-      </button>
-    </div>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </svg>
+      <span>{isEn ? "বাংলা" : "EN"}</span>
+    </button>
   );
 }
