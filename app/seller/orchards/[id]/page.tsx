@@ -10,7 +10,7 @@ import { OrchardProfileForm } from "../orchard-form";
 
 export default function SellerOrchardPage({ params, searchParams }: PageProps<"/seller/orchards/[id]">) {
   return (
-    <main className="max-w-xl">
+    <main className="mx-auto w-full max-w-2xl">
       <Link href="/seller/orchards" className={`${ui.link} mb-3 inline-block text-sm`}>
         My orchards
       </Link>
@@ -60,7 +60,7 @@ async function SellerOrchard({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{orchard.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{orchard.name}</h1>
         <div className="flex flex-wrap items-center gap-4">
           <Link href={`/seller/media?orchard=${orchard.id}`} className={`${ui.link} text-sm`}>
             Orchard videos

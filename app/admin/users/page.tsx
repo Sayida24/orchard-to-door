@@ -16,7 +16,7 @@ const roleBadge: Record<Role, string> = {
 export default function AdminUsersPage() {
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-bold">Users and roles</h1>
+      <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl">Users and roles</h1>
       <div className="mb-6">
         <AddSeller />
       </div>

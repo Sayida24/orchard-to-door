@@ -10,7 +10,7 @@ import { ui } from "@/lib/ui";
 export default function AdminHome() {
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-bold">Overview</h1>
+      <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl">Overview</h1>
       <Suspense fallback={<p className="text-stone-500">Loading…</p>}>
         <Overview />
       </Suspense>
@@ -72,33 +72,33 @@ async function Overview() {
 
   return (
     <div className="space-y-8">
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-5">
         {cards.map((c) => (
           <li key={c.href}>
             <Link
               href={c.href}
-              className={`${ui.card} block h-full hover:border-amber-400 ${c.alert ? "border-red-300 bg-red-50" : ""}`}
+              className={`${ui.card} block h-full p-6 hover:border-amber-400 sm:p-7 ${c.alert ? "border-red-300 bg-red-50" : ""}`}
             >
-              <p className="text-sm text-stone-600">{c.title}</p>
-              <p className="mt-1 text-3xl font-bold">{c.value}</p>
-              <p className={`text-xs ${c.alert ? "font-semibold text-red-800" : "text-stone-500"}`}>{c.note}</p>
+              <p className="text-sm font-medium text-stone-600 sm:text-base">{c.title}</p>
+              <p className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{c.value}</p>
+              <p className={`mt-1.5 text-xs sm:text-sm ${c.alert ? "font-semibold text-red-800" : "text-stone-500"}`}>{c.note}</p>
             </Link>
           </li>
         ))}
       </ul>
 
       <section aria-labelledby="glance">
-        <h2 id="glance" className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <h2 id="glance" className="text-sm font-semibold uppercase tracking-wide text-stone-500 sm:text-base">
           Platform at a glance
         </h2>
-        <p className="mb-3 text-xs text-stone-500">Totals only. Each order&apos;s details stay with its seller.</p>
-        <dl className="grid grid-cols-3 gap-3">
+        <p className="mb-4 text-xs text-stone-500 sm:text-sm">Totals only. Each order&apos;s details stay with its seller.</p>
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-              <dt className="text-xs text-stone-600">
-                {s.label} <span className="block text-stone-500">{s.sub}</span>
+            <div key={s.label} className="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+              <dt className="text-sm font-medium text-stone-600">
+                {s.label} <span className="block font-normal text-stone-500">{s.sub}</span>
               </dt>
-              <dd className="mt-1 text-2xl font-bold text-stone-900">{s.value}</dd>
+              <dd className="mt-2 text-3xl font-bold text-stone-900 sm:text-4xl">{s.value}</dd>
             </div>
           ))}
         </dl>

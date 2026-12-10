@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "My account · Orchiva" };
 async function AccountTitle() {
   const locale = await getLocale();
   return (
-    <h1 className="mb-5 font-display text-[32px] font-semibold tracking-tight text-ink">
+    <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
       {dict(locale).account.title}
     </h1>
   );
@@ -21,11 +21,11 @@ async function AccountTitle() {
 
 export default function AccountPage() {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-12 pt-6">
-      <Suspense fallback={<div className="mb-5 h-10 w-48 animate-pulse rounded-xl bg-line" />}>
+    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+      <Suspense fallback={<div className="mb-6 h-10 w-48 animate-pulse rounded-xl bg-line" />}>
         <AccountTitle />
       </Suspense>
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-line" aria-label="Loading account" />}>
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-line" aria-label="Loading account" />}>
         <AccountDetails />
       </Suspense>
     </main>
@@ -40,8 +40,8 @@ async function AccountDetails() {
   const backLabel = user.role === Role.SELLER ? t.backToSeller : t.backToOrchards;
 
   return (
-    <div className="space-y-6">
-      <section className={ui.card}>
+    <div className="space-y-7">
+      <section className={`${ui.card} sm:p-7`}>
         <ProfileForm
           initialName={user.name}
           initialPhone={user.phone}
@@ -50,15 +50,15 @@ async function AccountDetails() {
         />
       </section>
 
-      <section className={ui.card}>
+      <section className={`${ui.card} sm:p-7`}>
         <PasswordForm />
       </section>
 
-      <section className={ui.card}>
+      <section className={`${ui.card} sm:p-7`}>
         <LanguageForm />
       </section>
 
-      <p className="text-sm">
+      <p className="text-base">
         <Link href={backHref} className={ui.link}>
           ← {backLabel}
         </Link>

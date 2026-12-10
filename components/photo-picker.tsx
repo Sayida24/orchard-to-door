@@ -77,11 +77,11 @@ export function PhotoPicker({
       <label htmlFor={id} className="block text-sm font-medium text-stone-700">
         {label}
       </label>
-      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+      <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
         {shown ? (
-          <img src={shown} alt="Orchard photo preview" className="h-48 w-full object-cover" />
+          <img src={shown} alt="Orchard photo preview" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-48 items-center justify-center text-sm text-stone-500">No photo yet</div>
+          <div className="flex h-full items-center justify-center text-sm text-stone-500">No photo yet</div>
         )}
       </div>
       <input

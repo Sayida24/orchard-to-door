@@ -13,7 +13,7 @@ import { OrchardForm } from "../orchard-form";
 
 export default function OrchardAdminPage({ params }: PageProps<"/admin/orchards/[id]">) {
   return (
-    <main className="max-w-xl">
+    <main className="mx-auto w-full max-w-2xl">
       {/* params is request data for unknown ids, so it resolves inside the boundary */}
       <Suspense fallback={<p className="text-stone-500">Loading…</p>}>
         <OrchardAdmin params={params} />
@@ -46,7 +46,7 @@ async function OrchardAdmin({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="space-y-6">
-      <div className="h-44 overflow-hidden rounded-2xl bg-stone-200">
+      <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-stone-200">
         {orchard.photoUrls[0] ? (
           <Photo src={orchard.photoUrls[0]} alt={`${orchard.name} photo`} className="h-full w-full object-cover" />
         ) : (
@@ -55,7 +55,7 @@ async function OrchardAdmin({ params }: { params: Promise<{ id: string }> }) {
       </div>
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{orchard.name}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{orchard.name}</h1>
           {!orchard.isActive && <span className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-bold text-white">Paused</span>}
           {q.flagged && <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800">Needs attention</span>}
         </div>

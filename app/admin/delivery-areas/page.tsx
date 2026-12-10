@@ -8,9 +8,9 @@ import { AreaForm } from "./area-forms";
 
 export default function DeliveryAreasPage() {
   return (
-    <main className="max-w-3xl">
-      <h1 className="text-2xl font-bold">Delivery areas</h1>
-      <p className="mb-4 text-sm text-stone-600">
+    <main className="mx-auto w-full max-w-4xl">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Delivery areas</h1>
+      <p className="mb-5 text-sm text-stone-600 sm:text-base">
         Customers pick one of the active areas at checkout and pay its delivery fee.
       </p>
       <Suspense fallback={<p className="text-stone-500">Loading areas…</p>}>

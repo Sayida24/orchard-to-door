@@ -6,11 +6,11 @@ import { OrchardProfileForm } from "../orchard-form";
 
 export default function NewOrchardPage() {
   return (
-    <main className="max-w-xl">
+    <main className="mx-auto w-full max-w-2xl">
       <Link href="/seller/orchards" className={`${ui.link} mb-3 inline-block text-sm`}>
         My orchards
       </Link>
-      <h1 className="mb-1 text-2xl font-bold">Create your orchard profile</h1>
+      <h1 className="mb-1 text-3xl font-bold tracking-tight">Create your orchard profile</h1>
       <p className="mb-4 text-sm text-stone-600">
         Customers see this on your orchard&apos;s card and page. You can change it any time.
       </p>

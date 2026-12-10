@@ -9,8 +9,8 @@ import { ui } from "@/lib/ui";
 export default function VarietiesPage() {
   return (
     <main>
-      <h1 className="mb-1 text-2xl font-bold">Varieties</h1>
-      <p className="mb-4 text-sm text-stone-600">
+      <h1 className="mb-1.5 text-3xl font-bold tracking-tight sm:text-4xl">Varieties</h1>
+      <p className="mb-5 text-sm text-stone-600 sm:text-base">
         Sellers add varieties when they list a batch, and customers see them in the Mango Guide. You can correct a
         variety&apos;s name.
       </p>
@@ -35,7 +35,7 @@ async function VarietyList() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {varieties.map((v) => (
         <li key={v.id}>
           <Link href={`/admin/varieties/${v.id}`} className={`${ui.card} block h-full hover:border-amber-400`}>

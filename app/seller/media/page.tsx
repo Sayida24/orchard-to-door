@@ -22,7 +22,7 @@ export default function SellerOrchardMediaPage({
   searchParams,
 }: PageProps<"/seller/media">) {
   return (
-    <main className="max-w-4xl">
+    <main>
       <div className="mb-4">
         <h1 className="text-2xl font-bold">Orchard media</h1>
         <p className="text-sm text-stone-600">
@@ -120,7 +120,9 @@ async function MediaContent({
         </div>
       ))}
 
-      <OrchardVideoUploader orchards={orchardOptions} initialOrchardId={initialOrchardId} />
+      <div className="mx-auto w-full max-w-5xl">
+        <OrchardVideoUploader orchards={orchardOptions} initialOrchardId={initialOrchardId} />
+      </div>
 
       <section aria-labelledby="uploaded-videos" className="space-y-3">
         <h2 id="uploaded-videos" className="text-sm font-semibold uppercase tracking-wide text-stone-500">
@@ -132,7 +134,7 @@ async function MediaContent({
             No orchard videos uploaded yet. Use the form above to upload your first orchard video.
           </div>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {videos.map((v) => (
               <li key={v.id} className={`${ui.card} flex flex-col justify-between gap-3`}>
                 <div className="space-y-3">

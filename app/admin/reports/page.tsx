@@ -23,7 +23,7 @@ const daysText = (ms: number) => {
 export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-bold">Problem reports</h1>
+      <h1 className="mb-5 text-3xl font-bold tracking-tight sm:text-4xl">Problem reports</h1>
       <Suspense fallback={<p className="text-stone-500">Loading reports…</p>}>
         <Reports searchParams={searchParams} />
       </Suspense>

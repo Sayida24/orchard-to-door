@@ -10,8 +10,8 @@ import { ui } from "@/lib/ui";
 export default function OrchardsPage() {
   return (
     <main>
-      <h1 className="text-2xl font-bold">Orchards</h1>
-      <p className="mb-4 text-sm text-stone-600">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Orchards</h1>
+      <p className="mb-5 text-sm text-stone-600 sm:text-base">
         Sellers create their own orchards after you give them an account (Users → Add seller). You can pause an orchard
         or fix its details.
       </p>
@@ -47,14 +47,14 @@ async function OrchardList() {
     .sort((a, b) => Number(b.q.flagged) - Number(a.q.flagged));
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((o) => (
         <li key={o.id}>
           <Link
             href={`/admin/orchards/${o.id}`}
-            className={`${ui.card} block h-full space-y-1 overflow-hidden hover:border-amber-400 ${o.q.flagged ? "border-red-300" : ""}`}
+            className={`${ui.card} block h-full space-y-1.5 overflow-hidden hover:border-amber-400 ${o.q.flagged ? "border-red-300" : ""}`}
           >
-            <div className="-mx-5 -mt-5 mb-3 h-32 bg-stone-200">
+            <div className="-mx-5 -mt-5 mb-4 aspect-[4/3] overflow-hidden bg-stone-200">
               {o.photoUrls[0] ? (
                 <Photo src={o.photoUrls[0]} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -62,14 +62,14 @@ async function OrchardList() {
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">{o.name}</p>
+              <p className="text-lg font-semibold">{o.name}</p>
               {!o.isActive && <span className="rounded-full bg-stone-800 px-2 py-0.5 text-xs font-bold text-white">Paused</span>}
               {o.q.flagged && (
                 <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">Needs attention</span>
               )}
             </div>
             <p className="text-sm text-stone-600">{o.location}</p>
-            <p className="text-xs text-stone-500">
+            <p className="text-sm text-stone-500">
               Seller: {o.seller.name} · {o._count.batches} batch{o._count.batches === 1 ? "" : "es"}
             </p>
             <p className="pt-1 text-sm text-stone-800">

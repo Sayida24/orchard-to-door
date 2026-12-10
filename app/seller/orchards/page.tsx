@@ -7,9 +7,9 @@ import { ui } from "@/lib/ui";
 
 export default function MyOrchardsPage() {
   return (
-    <main>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">My orchards</h1>
+    <main className="mx-auto w-full max-w-7xl">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">My orchards</h1>
         <Link href="/seller/orchards/new" className={`${ui.button} px-4 py-2 text-sm`}>
           + New orchard
         </Link>
@@ -45,14 +45,14 @@ async function OrchardList() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {orchards.map((o) => (
         <li key={o.id}>
           <Link
             href={`/seller/orchards/${o.id}`}
-            className={`${ui.card} block h-full space-y-1 overflow-hidden hover:border-amber-400`}
+            className={`${ui.card} block h-full space-y-1.5 overflow-hidden hover:border-amber-400`}
           >
-            <div className="-mx-5 -mt-5 mb-3 aspect-[16/9] overflow-hidden bg-stone-200">
+            <div className="-mx-5 -mt-5 mb-4 aspect-[4/3] overflow-hidden bg-stone-200">
               {o.photoUrls[0] ? (
                 <Photo src={o.photoUrls[0]} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -62,13 +62,13 @@ async function OrchardList() {
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">{o.name}</p>
+              <p className="text-lg font-semibold">{o.name}</p>
               {!o.isActive && (
                 <span className="rounded-full bg-stone-800 px-2 py-0.5 text-xs font-bold text-white">Paused by admin</span>
               )}
             </div>
             <p className="text-sm text-stone-600">{o.location}</p>
-            <p className="text-xs text-stone-500">
+            <p className="text-sm text-stone-500">
               {o._count.batches} batch{o._count.batches === 1 ? "" : "es"} listed
             </p>
           </Link>
