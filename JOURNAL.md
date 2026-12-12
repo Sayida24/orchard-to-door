@@ -1,7 +1,9 @@
 # 📒 Development Journal
 
-**Sayida Parvin** · Orchiva: Orchard to Door · 6 November to 2 December 2026
+**Sayida Parvin and Payel Saha** · Orchiva: Orchard to Door · 6 November to 12 December 2026
 Live site: https://orchard-to-door.vercel.app
+
+Up to 1 December, this journal lists only Sayida's work. Payel's work from that time is in the [README](README.md). From 2 December, it lists the work of both.
 
 ---
 
@@ -26,7 +28,14 @@ Live site: https://orchard-to-door.vercel.app
 | Sat, 28 Nov | 📐 Password reset diagrams |
 | Mon, 30 Nov | 🛡️ New admin rule, block diagrams, test cases, user manual |
 | Tue, 1 Dec | 🤖 AI: found a problem with picked mangoes |
-| Wed, 2 Dec | 🤖 AI: new model added to the website |
+| Wed, 2 Dec | 🤖 AI: new model added to the website · 👤 My account, sales dashboard, Bangla and English |
+| Thu, 3 Dec | 🤖 AI: first training repeated |
+| Sat, 5 Dec | 🎨 Wider pages and search bar · 📄 Test report · 🔧 Form check |
+| Mon, 7 Dec | 👤 Profile menu |
+| Tue, 8 Dec | 👤 Language choice in My account · 🎨 Seller dashboard · 📐 Activity diagram |
+| Wed, 9 Dec | 📐 Sequence diagrams corrected · 🎨 Seller dashboard |
+| Thu, 10 Dec | 🎨 Bigger admin, seller and account pages |
+| Sat, 12 Dec | 📝 README and journal updated |
 
 🤖 = AI model work, done on Kaggle.
 
@@ -122,12 +131,60 @@ Live site: https://orchard-to-door.vercel.app
 - Added 900 close-up photos of picked mangoes from the MangoDHDS dataset (Healthy, Anthracnose, Scab)
 - Prepared a Kaggle notebook that fine-tunes the old model with both datasets
 
-### 🤖 Wed, 2 Dec · AI: new model on the website
+### 🤖 Wed, 2 Dec · New AI model, My account, sales dashboard, two languages
+**Sayida**
 - Fine-tuned the model on Kaggle, starting from the old model
 - Healthy picked mangoes: from 0% to 100% correct; orchard photos stayed as good (mAP50 0.895 → 0.900)
 - Added the new model to the website
 - Tested it on a video of a packing box: it still misses mangoes packed tightly together. This is a known limitation; the fix is to train with photos of packed boxes
 - Lined up the functional requirements and use case descriptions in the SRS on one list of 26 FRs
+
+**Payel**
+- Built the My account page: customers and sellers can change their name, phone number and password
+- Built the seller's sales dashboard: kg sold, earnings, ratings and problem reports, week by week
+- Added a Bangla/English switch and translated most customer and seller pages
+
+### 🤖 Thu, 3 Dec · First training repeated
+**Sayida**
+- Ran the first AI training again on Kaggle: the results were the same (mAP50 0.89, 94% of diseased mangoes caught)
+
+### 🎨 Sat, 5 Dec · New layout and test report
+**Sayida**
+- Made the pages wider and the text bigger
+- Added a search bar at the top, next to the logo
+- Joined the new layout with Payel's language switch and fixed the merge conflicts
+- Made the test report in Excel, with 54 test cases
+
+**Payel**
+- The forgot-password form now checks that the phone number or email is written correctly
+
+### 👤 Mon, 7 Dec · Profile menu
+**Payel**
+- Added a profile icon at the top, with links to My account and log out
+
+### 👤 Tue, 8 Dec · My account and seller dashboard
+**Payel**
+- Customers now choose Bangla or English in My account
+- Made the profile menu smaller
+- Made the seller dashboard bigger and easier to read
+
+**Sayida**
+- Drew the activity diagram for seller login
+
+### 📐 Wed, 9 Dec · Sequence diagrams
+**Sayida**
+- Corrected the activation bars in 5 sequence diagrams: reporting a problem, handling a report, uploading an orchard video, approving or declining an order, and password reset
+
+**Payel**
+- Adjusted the seller menu and the orchards page
+
+### 🎨 Thu, 10 Dec · Page sizes
+**Payel**
+- Made the text, cards and photos bigger on the admin, seller, My account and My orders pages
+
+### 📝 Sat, 12 Dec · Documentation
+**Sayida**
+- Updated the README and this journal with the work of both team members
 
 ---
 
