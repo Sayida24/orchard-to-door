@@ -3,7 +3,7 @@
 **Sayida Parvin and Payel Saha** · Orchiva: Orchard to Door · 6 November to 12 December 2026
 Live site: https://orchard-to-door.vercel.app
 
-Up to 1 December, this journal lists only Sayida's work. Payel's work from that time is in the [README](README.md). From 2 December, it lists the work of both.
+Before 2 December, this journal lists only Sayida's work. Payel's work from that time is in the [README](README.md). From 2 December, it lists the work of both.
 
 ---
 
@@ -22,12 +22,9 @@ Up to 1 December, this journal lists only Sayida's work. Payel's work from that 
 | Thu, 19 Nov | 🔍 AI inspection in the app |
 | Fri, 20 Nov | 📝 README, journal, and sellers decide problem reports |
 | Mon, 23 Nov | 🔧 Build fix |
-| Wed, 25 Nov | 📄 Functional requirements and use case descriptions |
 | Fri, 27 Nov | 🔑 Password reset with Supabase Auth |
 | Mon, 30 Nov | 🛡️ New admin rule, test cases, user manual |
-| Tue, 1 Dec | 🤖 AI: found a problem with picked mangoes |
-| Wed, 2 Dec | 🤖 AI: new model added to the website · 👤 My account, sales dashboard, Bangla and English |
-| Thu, 3 Dec | 🤖 AI: first training repeated |
+| Wed, 2 Dec | 👤 My account, sales dashboard, Bangla and English |
 | Sat, 5 Dec | 🎨 Wider pages and search bar · 📄 Test report · 🔧 Form check |
 | Mon, 7 Dec | 👤 Profile menu |
 | Tue, 8 Dec | 👤 Language choice in My account · 🎨 Seller dashboard |
@@ -99,9 +96,6 @@ Up to 1 December, this journal lists only Sayida's work. Payel's work from that 
 ### 🔧 Mon, 23 Nov · Build fix
 - Restored the 2-photo limit for problem reports, which fixed the website build
 
-### 📄 Wed, 25 Nov · Functional requirements
-- Wrote a use case description for every functional requirement
-
 ### 🔑 Fri, 27 Nov · Password reset with Supabase Auth
 - Forgot-password emails now come from Supabase Auth, so any user with an email can get a reset link
 - Gmail is kept as a backup if Supabase can't send the email
@@ -114,28 +108,14 @@ Up to 1 December, this journal lists only Sayida's work. Payel's work from that 
 - Wrote the user manual, with screenshots from the live site
 - Wrote the capstone report: introduction, scenarios, stakeholders, scope, feasibility and SRS
 
-### 🤖 Tue, 1 Dec · AI: finding a problem
-- Tested the model on photos of picked mangoes: it called 39 of 40 healthy mangoes "Alternaria"
-- Cause: in MangoFruitBD, healthy mangoes are mostly on trees, while the Alternaria photos show picked mangoes, so the model learned "picked mango = Alternaria"
-- Added 900 close-up photos of picked mangoes from the MangoDHDS dataset (Healthy, Anthracnose, Scab)
-- Prepared a Kaggle notebook that fine-tunes the old model with both datasets
-
-### 🤖 Wed, 2 Dec · New AI model, My account, sales dashboard, two languages
+### 👤 Wed, 2 Dec · My account, sales dashboard, two languages
 **Sayida**
-- Fine-tuned the model on Kaggle, starting from the old model
-- Healthy picked mangoes: from 0% to 100% correct; orchard photos stayed as good (mAP50 0.895 → 0.900)
-- Added the new model to the website
-- Tested it on a video of a packing box: it still misses mangoes packed tightly together. This is a known limitation; the fix is to train with photos of packed boxes
 - Lined up the functional requirements and use case descriptions in the SRS on one list of 26 FRs
 
 **Payel**
 - Built the My account page: customers and sellers can change their name, phone number and password
 - Built the seller's sales dashboard: kg sold, earnings, ratings and problem reports, week by week
 - Added a Bangla/English switch and translated most customer and seller pages
-
-### 🤖 Thu, 3 Dec · First training repeated
-**Sayida**
-- Ran the first AI training again on Kaggle: the results were the same (mAP50 0.89, 94% of diseased mangoes caught)
 
 ### 🎨 Sat, 5 Dec · New layout and test report
 **Sayida**
