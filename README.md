@@ -72,6 +72,8 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 | Email | Supabase Auth for password-reset emails, with Nodemailer (any SMTP server) as backup |
 | Hosting | Vercel |
 
+A day-by-day record of the team's work is in [JOURNAL.md](JOURNAL.md).
+
 ## Contributions by Sayida Parvin ([@Sayida24](https://github.com/Sayida24))
 
 - **Project setup and database:** created the Next.js project; designed the database (users, orchards, varieties, batches, orders, boxes, reports, reviews, notifications, delivery areas) and wrote every migration; set up Supabase and the Vercel deployment.
