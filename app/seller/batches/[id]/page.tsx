@@ -13,7 +13,7 @@ import { PriceForm, StockForm } from "./batch-edit";
 
 export default function ManageBatchPage({ params, searchParams }: PageProps<"/seller/batches/[id]">) {
   return (
-    <main className="max-w-xl">
+    <main className="mx-auto w-full max-w-2xl">
       <Link href="/seller/batches" className={`${ui.link} mb-3 inline-block text-sm`}>
         Harvest batches
       </Link>
@@ -69,7 +69,7 @@ async function ManageBatch({
 
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{batch.variety.name}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{batch.variety.name}</h1>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${state.tone}`}>{state.label}</span>
         </div>
         <p className="text-sm text-stone-600">

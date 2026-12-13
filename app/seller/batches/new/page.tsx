@@ -7,11 +7,11 @@ import { BatchForm } from "./batch-form";
 
 export default function NewBatchPage() {
   return (
-    <main className="max-w-xl">
+    <main className="mx-auto w-full max-w-2xl">
       <Link href="/seller/batches" className={`${ui.link} mb-3 inline-block text-sm`}>
         Harvest batches
       </Link>
-      <h1 className="mb-1 text-2xl font-bold">List a harvest batch</h1>
+      <h1 className="mb-1 text-3xl font-bold tracking-tight">List a harvest batch</h1>
       <p className="mb-4 text-sm text-stone-600">Customers can order as soon as you list it, at your price per kg.</p>
       <Suspense fallback={<p className="text-stone-500">Loading…</p>}>
         <NewBatch />
