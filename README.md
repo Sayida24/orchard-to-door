@@ -7,7 +7,7 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 ## Features
 
 ### Customers
-- Browse orchards: photos, varieties on sale, lowest price per kg, ratings and harvest videos. Search by name, place or variety.
+- Browse orchards: photos, varieties on sale, lowest price per kg, ratings and harvest videos. Search by name, place or variety, from the search bar at the top on laptops.
 - Order mangoes:
   - choose kg, a gift box, the delivery area (each area has its own charge), address and landmark;
   - pick a delivery day 2 or 3 days ahead, with an optional "when are you available" note;
@@ -27,6 +27,7 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 - **AI inspection:** record with the live camera (up to 20 seconds), take a photo, or upload a video or photo of each box at packing.
 - Print a QR label for each checked box.
 - Upload harvest videos for customers (shown on the home page the same day and on the orchard page for 7 days). Each orchard can keep up to 7 videos; when the oldest is over 30 days old, the seller is reminded to remove old ones.
+- **Sales dashboard:** kg sold, earnings, average rating and problem reports for the last 4, 8 or 12 weeks, as weekly charts and a table. It can be filtered by orchard.
 - **Decide on problem reports** about their own orders: refund, send a new box, or not approved (with a reason for the customer). Then mark the refund or new box as done.
 
 ### Admin
@@ -36,15 +37,21 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 - Rename or merge mango varieties that sellers add, and manage delivery areas and charges.
 
 ### Everyone
-- Log in with phone number or email. Reset a forgotten password.
+- Log in with phone number or email. Reset a forgotten password with an emailed link.
+- **My account** (customers and sellers): change name, phone number, password or language. It opens from the profile icon at the top, which also has the log-out button.
+- **Bangla or English:** most customer and seller pages work in both languages. The admin panel is in English.
 - On-site notifications with an unread count.
 
 ## AI inspection
 
-- **Model:** YOLOv8n, trained on the MangoFruitBD dataset by Islam et al. (1,310 orchard photos from Natore and Rajshahi; licence CC BY-NC 4.0). It recognises 4 classes: Alternaria, Anthracnose, Healthy and Scab.
-- **Results on the test set:**
-  - mAP50 0.89, mAP50-95 0.82;
-  - 94% of diseased mangoes flagged, 3.4% of healthy mangoes wrongly flagged.
+- **Model:** YOLOv8n. It recognises 4 classes: Alternaria, Anthracnose, Healthy and Scab.
+- **Training data:**
+  - first training: the MangoFruitBD dataset by Islam et al. (1,310 orchard photos from Natore and Rajshahi; licence CC BY-NC 4.0);
+  - second training (2 December 2026): the first model was trained further with 900 close-up photos of picked mangoes from the MangoDHDS dataset, because it was calling healthy picked mangoes diseased.
+- **Results on the test photos (current model):**
+  - orchard photos: mAP50 0.90, mAP50-95 0.84;
+  - healthy picked mangoes: none of the 45 test mangoes wrongly flagged (the first model flagged all 45).
+- **Known limit:** it still misses some mangoes when they are packed tightly together in a box.
 - **Where it runs:** the model is exported to ONNX (12.7 MB) and runs **in the seller's browser** with ONNX Runtime Web, so no paid GPU server is needed.
 - **Videos:**
   - the app checks about 4 frames per second;
@@ -62,12 +69,12 @@ Orchiva is an online mango shop that connects customers in Bangladesh directly w
 | Orchard photos | Supabase Storage |
 | Inspection videos | Cloudinary |
 | AI | YOLOv8n (Ultralytics, trained on Kaggle) → ONNX Runtime Web |
-| Email | Nodemailer (any SMTP server) |
+| Email | Supabase Auth for password-reset emails, with Nodemailer (any SMTP server) as backup |
 | Hosting | Vercel |
 
-## Contributions by Sayida Parvin ([@Sayida24](https://github.com/Sayida24))
+A day-by-day record of the team's work is in [JOURNAL.md](JOURNAL.md).
 
-A day-by-day record of this work is in [JOURNAL.md](JOURNAL.md).
+## Contributions by Sayida Parvin ([@Sayida24](https://github.com/Sayida24))
 
 - **Project setup and database:** created the Next.js project; designed the database (users, orchards, varieties, batches, orders, boxes, reports, reviews, notifications, delivery areas) and wrote every migration; set up Supabase and the Vercel deployment.
 - **Accounts:** phone-or-email login, roles (customer, seller, admin), the new login page design, and forgotten-password reset by email or an admin's one-time link.
@@ -80,8 +87,8 @@ A day-by-day record of this work is in [JOURNAL.md](JOURNAL.md).
 - **Customer side:**
   - ordering with delivery day, availability, gift box, delivery charge and a price-change check;
   - order tracking, cancelling, delivery confirmation, reviews, problem reports with up to 2 photos, and the notification bell;
-  - the redesign of the customer pages.
-- **AI inspection:** trained the YOLOv8n model on Kaggle and evaluated it; built in-browser detection for photos and videos with mango tracking, Cloudinary video storage, and the "AI check of your box" view for customers and admins.
+  - the redesign of the customer pages, then wider pages, bigger text and the search bar in the header.
+- **AI inspection:** trained the YOLOv8n model on Kaggle and evaluated it, then trained it further to recognise picked mangoes; built in-browser detection for photos and videos with mango tracking, Cloudinary video storage, and the "AI check of your box" view for customers and admins.
 
 ## Contributions by Payel Saha ([@ps3107](https://github.com/ps3107))
 
@@ -95,6 +102,11 @@ A day-by-day record of this work is in [JOURNAL.md](JOURNAL.md).
   - the limit of 7 videos per orchard, and a reminder on the dashboard and in notifications when the oldest video is over 30 days old;
   - showing the videos to customers on the home page and orchard pages.
 - **Live camera for AI inspection:** sellers can inspect a box with the phone or laptop camera, recording a video of up to 20 seconds or taking a photo, without leaving the page.
+- **My account:** the page for changing name, phone number, password and language, and the profile menu in the header.
+- **Sales dashboard:** the seller's weekly charts and table for kg sold, earnings, ratings and problem reports.
+- **Bangla and English:** the language switch and the translations for the customer and seller pages.
+- **Form checks:** stronger passwords, "confirm password" and a required email at sign-up, and a phone/email check on the forgot-password form.
+- **Layout:** the mango leaf background, and bigger text, cards and photos on the seller and admin pages.
 
 ## Getting started
 
@@ -129,6 +141,3 @@ A day-by-day record of this work is in [JOURNAL.md](JOURNAL.md).
    ```
 
 > **The team shares one database.** Don't run `prisma migrate dev`, `prisma db push` or `prisma db seed` against it. Schema changes are agreed first and applied once.
-
-## Not built yet
-- **My account page:** change name, phone or password from inside the app.
