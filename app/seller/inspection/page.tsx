@@ -8,9 +8,9 @@ import { ui } from "@/lib/ui";
 
 export default function InspectionListPage() {
   return (
-    <main>
-      <h1 className="text-2xl font-bold">AI inspection</h1>
-      <p className="mb-4 text-sm text-stone-600">
+    <main className="mx-auto w-full max-w-3xl">
+      <h1 className="mb-1 text-3xl font-bold tracking-tight">AI inspection</h1>
+      <p className="mb-5 text-sm text-stone-600">
         Before packing, record each box. The AI checks every mango, and the customer sees the video with the results.
       </p>
       <Suspense fallback={<p className="text-stone-500">Loading orders…</p>}>

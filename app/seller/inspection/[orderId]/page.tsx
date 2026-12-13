@@ -13,7 +13,7 @@ import { Inspector } from "./inspector";
 
 export default function OrderInspectionPage({ params }: PageProps<"/seller/inspection/[orderId]">) {
   return (
-    <main className="max-w-2xl">
+    <main className="mx-auto w-full max-w-2xl">
       <Link href="/seller/inspection" className={`${ui.link} mb-3 inline-block text-sm`}>
         AI inspection
       </Link>
@@ -62,7 +62,7 @@ async function OrderInspection({ params }: { params: Promise<{ orderId: string }
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">AI check · order #{orderNumber(order.id)}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">AI check · order #{orderNumber(order.id)}</h1>
         <p className="text-sm text-stone-600">
           {order.quantityKg} kg {order.batch.variety.name} for {order.customer.name} · {order.batch.orchard.name} ·{" "}
           {order.status.toLowerCase()}
